@@ -1,4 +1,5 @@
 // Tiny API client for KopaBook.
+import { guestActive, guestHandle } from "./guest.js";
 
 // Every request gets a 30s ceiling so a stalled network can never hang the app.
 const REQUEST_TIMEOUT_MS = 30000;
@@ -61,6 +62,15 @@ async function doRequest(path, fetchOptions, _timeoutMs) {
 
 async function request(path, options = {}) {
   const { timeoutMs: _timeoutMs, ...fetchOptions } = options || {};
+  // Guest mode: records live on this phone. Every app call is answered
+  // locally, nothing guest reaches the server. Auth calls still go to
+  // the network so the person can create an account and migrate.
+  const method0 = String(fetchOptions.method || "GET").toUpperCase();
+  if (guestActive() && (!String(path).startsWith("/api/auth/") || String(path).startsWith("/api/auth/app-lock")) && !String(path).startsWith("/api/guest/")) {
+    let body = {};
+    try { body = fetchOptions.body ? JSON.parse(fetchOptions.body) : {}; } catch { body = {}; }
+    return guestHandle(method0, path, body);
+  }
   const method = String(fetchOptions.method || "GET").toUpperCase();
   if (method === "GET" && isSessionCachePath(path)) {
     const cached = sessionCache.get(path);

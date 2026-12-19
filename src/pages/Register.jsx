@@ -4,6 +4,7 @@ import { NIGERIAN_STATES } from "../lib/nigeria";
 import { ORG_TYPES, WORLD_CURRENCIES, COUNTRIES } from "../lib/businessTypes";
 import Logo from "../components/Logo";
 import HumanCheck, { FVA_VERIFY_SITEKEY } from "../components/HumanCheck";
+import { ContinueAsGuest } from "../components/GuestMode.jsx";
 
 export default function RegisterPage({ preset }) {
   const [orgKey, setOrgKey] = useState(preset || "");
@@ -128,6 +129,7 @@ export default function RegisterPage({ preset }) {
             </form>
             <p className="hint" style={{ textAlign: "center", marginTop: 12 }}>
               Already registered? <a href="/login">Sign in</a>
+            <ContinueAsGuest />
             </p>
           </div>
         )}

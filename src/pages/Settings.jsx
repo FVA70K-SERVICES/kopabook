@@ -120,6 +120,20 @@ export default function SettingsPage({ session }) {
   return (
     <>
       <div className="page-head"><h1>Settings</h1></div>
+      {session.guest && (
+        <div className="card narrow" style={{ margin: "0 0 18px" }}>
+          <h3 style={{ marginTop: 0 }}>Guest mode</h3>
+          <p>Your records live on this phone only. If this phone is lost, or
+          browser data is cleared before you create an account, the records
+          cannot be recovered. That is the plain truth of guest mode.</p>
+          <p>Create a free account and your whole guest book moves into it,
+          sales, stock, customers, debts, expenses and projects.</p>
+          <a className="btn btn-primary" href="/register"
+            style={{ minHeight: 44, display: "inline-flex", alignItems: "center" }}>
+            Create free account
+          </a>
+        </div>
+      )}
       {error && <div className="alert alert-error">{error}</div>}
       {ok && <div className="alert alert-ok">{ok}</div>}
 

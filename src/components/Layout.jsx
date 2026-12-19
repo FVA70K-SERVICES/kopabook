@@ -7,6 +7,7 @@ import SyncStatus from "./SyncStatus.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import UsageMeter, { UpgradeNudge } from "./UsageMeter.jsx";
 import Logo from "./Logo.jsx";
+import { GuestBanner } from "./GuestMode.jsx";
 
 const ALL_LINKS = [
   { to: "/app/dashboard", label: "Dashboard", icon: "📊" },
@@ -63,7 +64,13 @@ export default function Layout({ session, children }) {
   const LINKS = ALL_LINKS.filter((l) => orgModules.includes(NAV_MODULES[l.to]));
   // Staff see only their role's workspace; owners and partners see everything.
   const roleModules = modulesForRole(session.business?.role);
-  const VISIBLE = roleModules ? LINKS.filter((l) => roleModules.includes(NAV_MODULES[l.to])) : LINKS;
+  // Guest mode: core book only. Chat, staff, hotels, suppliers, import
+  // and messages need an account, so they are not offered to guests.
+  const GUEST_MODULES = ["dashboard", "sales", "services", "products", "expenses",
+    "customers", "debts", "projects", "reports", "history", "notebook", "calculator", "settings"];
+  const VISIBLE = session.guest
+    ? LINKS.filter((l) => GUEST_MODULES.includes(NAV_MODULES[l.to]))
+    : roleModules ? LINKS.filter((l) => roleModules.includes(NAV_MODULES[l.to])) : LINKS;
   const linkByModule = Object.fromEntries(VISIBLE.map((l) => [NAV_MODULES[l.to], l]));
 
   // Sidebar groups, skipping empty ones for this org type.
@@ -143,7 +150,7 @@ export default function Layout({ session, children }) {
           </button>
         </div>
         <BusinessSwitcher session={session} collapsed={collapsed} />
-        <nav className="snav chat-entry-nav">
+        {!session.guest && (<nav className="snav chat-entry-nav">
           <div className="nav-group">
             <div className="nav-group-label">Chat</div>
             <a href="/app/chat/ai" className="ask-ai-entry" title="Ask Kopa AI">
@@ -156,7 +163,7 @@ export default function Layout({ session, children }) {
               <span className="nico">🏠</span><span className="lbl">Chat home</span>
             </a>
           </div>
-        </nav>
+        </nav>)}
         <nav className="snav">
           {groups.map((g, gi) => (
             <div key={gi} className="nav-group">
@@ -233,7 +240,7 @@ export default function Layout({ session, children }) {
             </button>
           </div>
         </div>
-        {billing && billing.promo && billing.promo.available && !promoDismissed && (
+        {!session.guest && billing && billing.promo && billing.promo.available && !promoDismissed && (
           <div
             style={{
               display: "flex",
@@ -276,13 +283,14 @@ export default function Layout({ session, children }) {
             </button>
           </div>
         )}
-        {billing && (
+        {!session.guest && billing && (
           <UpgradeNudge
             tier={billing.tier}
             salesThisWeek={billing.usage?.salesThisWeek || 0}
             salesLimit={billing.limits?.salesPerWeek}
           />
         )}
+        {session.guest && <GuestBanner />}
         {children}
       </div>
 

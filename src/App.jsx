@@ -57,6 +57,8 @@ import { AppLockGate } from "./components/AppLock";
 import { applyRouteSeo } from "./lib/seo";
 
 import EntranceGate, { GATE_MIN_MS } from "./components/EntranceGate";
+import { guestActive, loadGuestBook, guestSession } from "./lib/guest.js";
+import { GuestMergePrompt } from "./components/GuestMode.jsx";
 
 // The gate's small branded fallback for lazily loaded pages. The old
 // fallback was the bare ".loading" spinner over live content; a chunk
@@ -107,11 +109,21 @@ function useSession() {
           } catch (e) {}
         }
       })
-      .catch((err) => {
-        if (active) {
-          const signedOut = !!(err && err.status === 401);
-          setState({ loading: false, session: null, status: signedOut ? "signed-out" : "unknown" });
+      .catch(async (err) => {
+        if (!active) return;
+        const signedOut = !!(err && err.status === 401);
+        // Guest mode: no account, book lives on this phone. A definite
+        // 401 plus an active guest book opens the app as guest. An
+        // ambiguous failure still holds the gate, guest or not.
+        if (signedOut && guestActive()) {
+          const book = await loadGuestBook().catch(() => null);
+          if (active && book) {
+            setCurrency(book.business?.currency);
+            setState({ loading: false, session: guestSession(book), status: "ok" });
+            return;
+          }
         }
+        setState({ loading: false, session: null, status: signedOut ? "signed-out" : "unknown" });
       });
     return () => { active = false; };
   }, [attempt]);
@@ -148,11 +160,11 @@ function AppRoute({ session }) {
     return <RegisterPage preset="hotel" />;
   }
   if (path === "/register") {
-    if (session) { nav("/app/dashboard"); return null; }
+    if (session && !session.guest) { nav("/app/dashboard"); return null; }
     return <RegisterPage />;
   }
   if (path === "/login") {
-    if (session) { nav("/app/dashboard"); return null; }
+    if (session && !session.guest) { nav("/app/dashboard"); return null; }
     return <LoginPage />;
   }
   if (path === "/forgot-password") {
@@ -244,7 +256,7 @@ function AppRoute({ session }) {
       <AppLockGate session={session}>
         <Layout session={session}>
           <Suspense fallback={<PageFallback label="Loading section…" />}>
-            <div id="main">{page}</div>
+            <GuestMergePrompt session={session} /><div id="main">{page}</div>
           </Suspense>
         </Layout>
       </AppLockGate>

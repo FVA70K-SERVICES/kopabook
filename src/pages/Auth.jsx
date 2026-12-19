@@ -3,6 +3,7 @@ import { api, nav } from "../lib/api";
 import Logo from "../components/Logo";
 import HumanCheck, { FVA_VERIFY_SITEKEY } from "../components/HumanCheck";
 import LanguageSwitcher from "../components/LanguageSwitcher";
+import { ContinueAsGuest } from "../components/GuestMode.jsx";
 
 function EyeIcon() {
   return (
@@ -78,6 +79,7 @@ export function LoginPage() {
           <p style={{ textAlign: "center", marginTop: 18, fontSize: 14, color: "var(--muted)" }}>
             First time here? <a href="/register">Create your account</a>
           </p>
+          <ContinueAsGuest />
         </div>
       </div>
     </div>
