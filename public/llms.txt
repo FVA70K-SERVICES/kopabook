@@ -1,7 +1,7 @@
 # KopaBook
 
-> KopaBook is the free sales, stock and debt record book for businesses everywhere.
-> Track sales, expenses, inventory and customer debts from your phone.
+> KopaBook is the business book for Africa and the world.
+> Sales, stock, debtors, expenses and projects, all in one place, from your phone. Free to start.
 
 - Website: https://kopabook.com/
 - Maker: FVA70K Services (https://fva70k.com)
@@ -9,20 +9,25 @@
 
 ## What it is
 
-KopaBook is a simple, free record keeper for local businesses everywhere.
-Shops, hotels, restaurants, salons, pharmacies, artisans. If you sell
-something, KopaBook keeps your books straight.
+KopaBook is the business book for Africa and the world, for small and
+big business. Shops, hotels, restaurants, salons, pharmacies, artisans
+and bigger businesses with teams. If you sell something, KopaBook
+keeps your books straight.
 
 KopaBook replaces the paper notebook with one simple app on your phone.
 Record sales in seconds, watch your stock move, and always know who owes
 you. Free to start, works on any phone.
+
+Contracts are coming soon: simple templates to fill, send and sign from
+your phone, stored beside your customer and project records.
 
 KopaBook is a record keeper, not a payment processor. It never touches
 your money. Every payment in the app is a record of money that changed
 hands outside it, through cash, bank transfer, or POS. There is no
 gateway, no wallet, no card charging. Your money stays yours.
 
-KopaBook is built to be usable worldwide. You set your country, currency,
+KopaBook is built for Africa first, and usable worldwide. You set your
+country, currency,
 and timezone at signup, and money shows in your own currency with dates
 in your own timezone.
 
@@ -65,7 +70,7 @@ in your own timezone.
 - CSV import: import marketplace sales reports from CSV files.
 - Projects: full accountability for any project. Record every income and
   expense, track milestones, then generate a complete report showing
-  exactly where every naira went.
+  exactly where every amount went.
 
 ## Pricing
 
@@ -82,7 +87,7 @@ in your own timezone.
 - Pro: NGN 10,000 per month, or NGN 100,000 per year. Unlimited businesses,
   unlimited sales, products and staff accounts, everything in Solo.
 
-Paid subscriptions are billed in Nigerian naira through Paystack.
+Paid subscriptions are billed in Nigerian naira through Paystack today.
 
 ## Pages
 

@@ -10,28 +10,28 @@ export const SITE_URL = "https://kopabook.com";
 
 export const ROUTE_SEO = {
   "/": {
-    title: "KopaBook - Free Sales, Stock and Debt Tracking for Businesses Everywhere",
-    description: "KopaBook is the free sales, stock and debt record book for businesses everywhere. Track sales, expenses, inventory and customer debts from your phone.",
+    title: "KopaBook - The Business Book for Africa and the World",
+    description: "KopaBook is the business book for Africa and the world. Sales, stock, debtors, expenses and projects, all in one place, from your phone. Free to start.",
     canonical: "https://kopabook.com/",
   },
   "/features": {
     title: "Features | KopaBook",
-    description: "Every tool in the real KopaBook app, explained plainly: sales recording, stock, customers and debts, expenses, receipts, staff roles, projects and more.",
+    description: "Every tool in the real KopaBook app, explained plainly: sales recording, stock, customers and debts, expenses, receipts, staff roles and projects, for small and big business across Africa and the world.",
     canonical: "https://kopabook.com/features",
   },
   "/pricing": {
     title: "Pricing | KopaBook",
-    description: "Start free. Upgrade when your business grows. Prices in Nigerian naira, from NGN 0 free forever to NGN 1,000, NGN 5,000 and NGN 10,000 per month.",
+    description: "Start free. Upgrade when your business grows. Subscription prices shown in Nigerian naira today, from NGN 0 free forever to NGN 1,000, NGN 5,000 and NGN 10,000 per month.",
     canonical: "https://kopabook.com/pricing",
   },
   "/about": {
     title: "About | KopaBook",
-    description: "KopaBook is a simple, free record keeper for local businesses everywhere: shops, hotels, restaurants, salons, pharmacies and artisans.",
+    description: "KopaBook is the business book for Africa and the world: shops, hotels, restaurants, salons, pharmacies, artisans and bigger businesses with teams.",
     canonical: "https://kopabook.com/about",
   },
   "/faq": {
     title: "FAQ | KopaBook",
-    description: "Everything merchants ask about KopaBook, in one place: what it is, whether it is really free, which businesses it fits, and how debts, stock and staff work.",
+    description: "Everything merchants ask about KopaBook, in one place: what it is, whether it is really free, which countries and businesses it fits, and how debts, stock, projects and staff work.",
     canonical: "https://kopabook.com/faq",
   },
   "/download": {

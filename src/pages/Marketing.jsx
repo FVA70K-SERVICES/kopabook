@@ -42,7 +42,7 @@ function MFooter() {
       <div className="wrap">
         <div>
           <div className="brand"><Logo /></div>
-          <p>Simple sales, stock and debt tracking for businesses everywhere.<br />Owned by Fortune Godson. Built by FVA70K Services.<br /><a href="mailto:info@kopabook.com">info@kopabook.com</a></p>
+          <p>The business book for Africa and the world.<br />Owned by Fortune Godson. Built by FVA70K Services.<br /><a href="mailto:info@kopabook.com">info@kopabook.com</a></p>
         </div>
         <div>
           <a href="/features">Features</a> · <a href="/pricing">Pricing</a> ·{" "}
@@ -115,7 +115,7 @@ const HERO_CSS = `
 }
 `;
 
-const MARQUEE_ITEMS = ["Fast sales", "Stock control", "Debt tracking", "WhatsApp receipts", "Staff roles", "Daily reports", "Project accountability", "Free forever plan"];
+const MARQUEE_ITEMS = ["Fast sales", "Stock control", "Debt tracking", "WhatsApp receipts", "Staff roles", "Daily reports", "Project records", "Many businesses, one account", "Free forever plan"];
 
 // ---- Everything inside KopaBook: showcase data (matches production code) ----
 const MODULES = [
@@ -139,7 +139,7 @@ const MODULES = [
   { icon: "\uD83D\uDD14", name: "WhatsApp debt reminders", access: "paid", tiers: "Starter, Solo and Pro", desc: "Send polite debt reminders straight to WhatsApp, drafted from each customer's real balance.", bestFor: "Anyone tired of chasing payments." },
   { icon: "\uD83D\uDCC8", name: "Full reports", access: "paid", tiers: "Starter, Solo and Pro", desc: "Profit trend over time, best sellers, slow movers, payment breakdown and date-range summaries, with one-tap CSV export.", bestFor: "Owners making restock and pricing decisions." },
   { icon: "\uD83D\uDCE5", name: "CSV import", access: "paid", tiers: "Starter, Solo and Pro", desc: "Import marketplace sales reports from CSV files, so your Jumia and Konga sales land in your books automatically.", bestFor: "Sellers on online marketplaces." },
-  { icon: "\uD83D\uDCCB", name: "Projects", access: "free", desc: "Full accountability for any project, on every plan including Free. Record every income and expense, track milestones, then generate a complete report showing exactly where every naira went. Through Ask Kopa AI, Free includes 5 project actions a day.", bestFor: "Anyone handling project money." },
+  { icon: "\uD83D\uDCCB", name: "Projects", access: "free", desc: "Full accountability for any project, on every plan including Free. Record every income and expense, track milestones, then generate a complete report showing exactly where every amount went. Through Ask Kopa AI, Free includes 5 project actions a day.", bestFor: "Anyone handling project money." },
 ];
 
 function TierBadge(props) {
@@ -762,10 +762,10 @@ export function LandingPage() {
         </div>
         <div className="wrap hero-inner">
           <span className="eyebrow reveal" style={{ animationDelay: "0ms" }}><span className="pulse-dot" />Free forever plan. No card needed.</span>
-          <h1 className="reveal" style={{ animationDelay: "90ms" }}>Know your sales, stock and debts.<br /><span className="grad-text">Every single day.</span></h1>
+          <h1 className="reveal" style={{ animationDelay: "90ms" }}>The business book for<br /><span className="grad-text">Africa and the world.</span></h1>
           <p className="lead reveal" style={{ animationDelay: "180ms" }}>
-            KopaBook replaces the paper notebook with one simple app on your phone.
-            Record sales in seconds, watch your stock move, and always know who owes you.
+            Sales, stock, debtors, expenses and projects, all in one place, from your phone.
+            For the market trader, the growing shop and the big business with a team.
             Free to start, works on any phone.
           </p>
           <div className="hero-cta reveal" style={{ animationDelay: "270ms" }}>
@@ -803,7 +803,7 @@ export function LandingPage() {
               </div>
             </div>
           </div>
-          <p className="hero-proof reveal" style={{ animationDelay: "450ms" }}>Made for provision stores, phone sellers, fashion vendors and market traders.</p>
+          <p className="hero-proof reveal" style={{ animationDelay: "450ms" }}>Made for market traders, shops, hotels, restaurants, pharmacies, artisans and bigger businesses with teams, across Africa and the world.</p>
           <div className="stats-strip reveal" style={{ animationDelay: "540ms" }}>
             <div className="stat"><div className="stat-val">Free</div><div className="stat-label">to start, no card needed</div></div>
             <div className="stat"><div className="stat-val"><span id="kb-count">5</span> taps</div><div className="stat-label">to record a sale</div></div>
@@ -855,9 +855,25 @@ export function LandingPage() {
         </div>
       </section>
 
-<section id="how-it-works" className="section section-band" style={{ borderTop: "1px solid var(--line)" }}>
+<section className="section section-band" style={{ borderTop: "1px solid var(--line)" }}>
         <div className="wrap">
-          <h2>See how KopaBook works for your shop</h2>
+          <h2>Small business or big business, one book</h2>
+          <p className="sub">Start with one shop and one phone. Grow into a team, many businesses and full reports, without changing your book.</p>
+          <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
+            <div className="card"><div className="icon">🏪</div><h3>For small business</h3><p>Record a sale in seconds, track stock and debtors, share receipts on WhatsApp. Free forever plan, no card needed, light on data.</p></div>
+            <div className="card"><div className="icon">🏢</div><h3>For big business</h3><p>Staff roles for partners, managers, accountants, cashiers and storekeepers. Many businesses under one account, each with its own records. Full reports with CSV export and an activity log of who did what.</p></div>
+            <div className="card"><div className="icon">📋</div><h3>Projects, fully accounted</h3><p>Record every income and expense on any project, track milestones, then generate a complete report showing exactly where every amount went. On every plan, including Free.</p></div>
+            <div className="card"><div className="icon">📝</div><h3>Contracts coming soon</h3><p>Simple contract templates you fill, send and sign from your phone, stored beside your customer and project records. We are building it now and will announce it here when it is ready.</p></div>
+          </div>
+          <div style={{ textAlign: "center", marginTop: 24 }}>
+            <a href="/register" className="btn btn-primary">Start free</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works" className="section section-band" style={{ borderTop: "1px solid var(--line)" }}>
+        <div className="wrap">
+          <h2>See how KopaBook works for your business</h2>
           <p className="sub" style={{ textAlign: "center", maxWidth: 640, margin: "0 auto 30px" }}>Watch the 6-minute tour below. If you can use WhatsApp, you can use KopaBook.</p>
           <div style={{ maxWidth: 760, margin: "0 auto 40px" }}>
             <video
@@ -925,7 +941,7 @@ export function LandingPage() {
           <h2>Your shop deserves better than a paper notebook.</h2>
           <p className="sub">Join KopaBook free today. Set up in minutes, no card needed.</p>
           <a href="/register" className="btn btn-primary" style={{ fontSize: 18, padding: "14px 40px" }}>Start free</a>
-          <p style={{ marginTop: 14, color: "var(--muted)", fontSize: 14 }}>Built for Nigerian market traders, shops and artisans.</p>
+          <p style={{ marginTop: 14, color: "var(--muted)", fontSize: 14 }}>Built in Nigeria for businesses across Africa and the world.</p>
         </div>
       </section>
       <MFooter />
@@ -940,7 +956,7 @@ export function FeaturesPage() {
       <section className="section">
         <div className="wrap">
           <h1>Everything in KopaBook</h1>
-          <p className="sub">Every tool in the real app, explained plainly. Designed around how local merchants actually work: transfers, WhatsApp orders, walk-ins and trust-based credit. Green means free forever, gold means paid plans.</p>
+          <p className="sub">Every tool in the real app, explained plainly. Designed around how merchants across Africa and the world actually work: transfers, WhatsApp orders, walk-ins and trust-based credit. Green means free forever, gold means paid plans.</p>
           <div className="grid">
             {MODULES.map((m) => (
               <div className="card" key={m.name}>
@@ -993,7 +1009,7 @@ export function PricingPage() {
       <section className="section">
         <div className="wrap">
           <h1>Simple pricing</h1>
-          <p className="sub">Start free. Upgrade when your business grows. Prices in Nigerian naira. Recording a sale is always free and never blocked, on any plan.</p>
+          <p className="sub">Start free. Upgrade when your business grows. Subscription prices are shown in Nigerian naira today. Your own books always show in the currency you choose at signup. Recording a sale is always free and never blocked, on any plan.</p>
           <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
             <div className="card price-card" style={{ border: "2px solid var(--brand)" }}>
               <div className="tier">Free</div>
@@ -1110,11 +1126,11 @@ export function AboutPage() {
       <section className="section">
         <div className="wrap narrow" style={{ margin: "0 auto" }}>
           <span className="eyebrow">About KopaBook</span>
-          <h1>The record book for<br />everyday business.</h1>
+          <h1>The business book for<br />Africa and the world.</h1>
           <p className="lead">
-            KopaBook is a simple, free record keeper for local businesses everywhere.
-            Shops, hotels, restaurants, salons, pharmacies, artisans. If you sell something,
-            KopaBook keeps your books straight.
+            KopaBook is the business book for Africa and the world.
+            Shops, hotels, restaurants, salons, pharmacies, artisans and bigger businesses
+            with teams. If you sell something, KopaBook keeps your books straight.
           </p>
           <h2>Why it exists</h2>
           <p>
@@ -1171,7 +1187,7 @@ export function AboutPage() {
 const FAQS = [
   {
     q: "What is KopaBook?",
-    a: "KopaBook is a free record-keeping app for small businesses. It records your sales, tracks stock, manages customer debts, logs expenses, and shows you how the business is doing, all from your phone.",
+    a: "KopaBook is the business book for Africa and the world, for small and big business. It records your sales, tracks stock, manages customer debts, logs expenses and project money, and shows you how the business is doing, all from your phone. Free to start.",
   },
   {
     q: "Does KopaBook take or process payments?",
@@ -1183,7 +1199,7 @@ const FAQS = [
   },
   {
     q: "Which countries does it work in?",
-    a: "KopaBook is built to be usable worldwide. You set your country, currency, and timezone at signup, and money shows in your own currency with dates in your own timezone.",
+    a: "KopaBook is built for Africa first, and usable worldwide. You set your country, currency, and timezone at signup, and money shows in your own currency with dates in your own timezone. Subscription prices are shown in Nigerian naira today.",
   },
   {
     q: "What types of business can use it?",
@@ -1288,7 +1304,7 @@ export function HotelsLandingPage() {
             learns in an afternoon. Built for hotels, guest houses and lodges everywhere.
           </p>
           <div className="hero-cta">
-            <a href="/hotels/register" className="btn btn-primary">Register your hotel — free</a>
+            <a href="/hotels/register" className="btn btn-primary">Register your hotel, free</a>
             <a href="/login" className="btn btn-secondary">Sign in</a>
           </div>
           <p className="hero-proof">Free to start. Your data stays yours, backed up to your own storage.</p>
@@ -1319,7 +1335,7 @@ export function HotelsLandingPage() {
             <div className="step"><div className="n">3</div><div><strong>Take bookings.</strong><p style={{ margin: "4px 0 0", color: "var(--muted)" }}>Check guests in, post charges, check out. That is the whole job.</p></div></div>
           </div>
           <div style={{ textAlign: "center" }}>
-            <a href="/hotels/register" className="btn btn-primary">Register your hotel — free</a>
+            <a href="/hotels/register" className="btn btn-primary">Register your hotel, free</a>
           </div>
         </div>
       </section>
