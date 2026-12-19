@@ -46,6 +46,9 @@ const ReportsPage = lazy(() => import("./pages/Reports"));
 const HistoryPage = lazy(() => import("./pages/History"));
 const StaffPage = lazy(() => import("./pages/Staff"));
 const ProjectsPage = lazy(() => import("./pages/Projects"));
+const ContractsPage = lazy(() => import("./pages/Contracts"));
+const ContractPublicPage = lazyNamed(() => import("./pages/ContractPublic"), "ContractPublicPage");
+const VerifyContractPage = lazyNamed(() => import("./pages/ContractPublic"), "VerifyContractPage");
 const SettingsPage = lazy(() => import("./pages/Settings"));
 const ActivityPage = lazy(() => import("./pages/Activity"));
 const NotebookPage = lazy(() => import("./pages/Notebook"));
@@ -193,6 +196,24 @@ function AppRoute({ session }) {
     );
   }
 
+  // Contract signing link and verification: public pages, the other
+  // party signs with no KopaBook account, signed copies verify
+  // outside KopaBook.
+  if (path.startsWith("/contract/")) {
+    return (
+      <Suspense fallback={<PageFallback label="Opening contract..." />}>
+        <ContractPublicPage token={path.split("/")[2] || ""} />
+      </Suspense>
+    );
+  }
+  if (path === "/verify-contract") {
+    return (
+      <Suspense fallback={<PageFallback label="Opening verification..." />}>
+        <VerifyContractPage />
+      </Suspense>
+    );
+  }
+
   // Project invite join link: public page, works signed out too.
   if (path.startsWith("/app/projects/join/")) {
     const token = path.split("/")[4] || "";
@@ -220,6 +241,14 @@ function AppRoute({ session }) {
     else if (path === "/app/reports") page = <ReportsPage />;
     else if (path === "/app/staff") page = <StaffPage session={session} />;
     else if (path === "/app/projects") page = <ProjectsPage session={session} />;
+    else if (path === "/app/contracts" && session.guest) page = (
+      <div className="card">
+        <h2>Contracts need a free account</h2>
+        <p className="hint">Guest mode covers the free book on this phone. Contracts are an account feature, free accounts hold 2 active contracts. Create a free account and your guest records move up with you.</p>
+        <p><a className="btn btn-primary" href="/register">Create free account</a></p>
+      </div>
+    );
+    else if (path === "/app/contracts") page = <ContractsPage session={session} />;
     else if (path === "/app/settings") page = <SettingsPage session={session} />;
     else if (path === "/app/admin") page = <AdminPage />;
     else if (path === "/app/activity") page = <ActivityPage session={session} />;

@@ -127,10 +127,14 @@ const guestLimited = () => err("Create a free account to use this part of KopaBo
 
 // Local API: same shapes the screens already read from the server.
 export async function guestHandle(method, rawPath, body = {}) {
-  const book = (await loadGuestBook()) || (await startGuest());
   const url = new URL(rawPath, "http://guest.local");
   const path = url.pathname;
   const q = url.searchParams;
+  // Contracts are an account feature. Guest is free access only, so
+  // contracts stay locked with an honest create-account prompt,
+  // before any guest book is even opened.
+  if (path.startsWith("/api/contracts")) throw guestLimited();
+  const book = (await loadGuestBook()) || (await startGuest());
   const done = async (data) => { await save(book); return { ok: true, ...data }; };
   const read = (data) => ({ ok: true, ...data });
 

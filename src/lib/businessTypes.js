@@ -85,7 +85,10 @@ export function orgTypeFor(key) {
 export function modulesForType(key) {
   const mods = orgTypeFor(key).modules;
   const withProjects = mods.includes("projects") ? mods : [...mods, "projects"];
-  return withProjects.includes("history") ? withProjects : [...withProjects, "history"];
+  // Contracts is universal too: every business type can send and sign
+  // contracts. Guests never see it, the account gate handles that.
+  const withContracts = withProjects.includes("contracts") ? withProjects : [...withProjects, "contracts"];
+  return withContracts.includes("history") ? withContracts : [...withContracts, "history"];
 }
 
 // Sidebar grouping: section label -> module keys in display order.
@@ -94,7 +97,7 @@ export function modulesForType(key) {
 // where long-time users look for it. The group builder resolves each
 // group independently, so one module can appear in both places.
 export const NAV_GROUPS = [
-  { label: null, modules: ["dashboard", "projects"] },
+  { label: null, modules: ["dashboard", "projects", "contracts"] },
   { label: "Sales", modules: ["sales", "products", "services"] },
   { label: "Customers", modules: ["customers", "debts"] },
   { label: "Stock", modules: ["suppliers", "import", "expenses"] },
@@ -219,7 +222,7 @@ export const COUNTRIES = [
 // Mobile bottom-bar priority: most-used modules first per business.
 export const MOBILE_PRIORITY = [
   "dashboard", "sales", "hotels", "products", "services", "customers",
-  "debts", "projects", "expenses", "messages", "reports", "notebook", "calculator", "suppliers", "import",
+  "debts", "projects", "contracts", "expenses", "messages", "reports", "notebook", "calculator", "suppliers", "import",
   "staff", "settings",
 ];
 
@@ -236,6 +239,7 @@ export const NAV_MODULES = {
   "/app/hotels": "hotels",
   "/app/debts": "debts",
   "/app/projects": "projects",
+  "/app/contracts": "contracts",
   "/app/messages": "messages",
   "/app/reports": "reports",
   "/app/staff": "staff",
@@ -253,7 +257,7 @@ export const ROLE_MODULES = {
   partner: null,
   // Everyone keeps the staff page for their own shift clock; management
   // sections inside it are owner/partner only.
-  manager: ["dashboard", "sales", "services", "products", "suppliers", "import", "expenses", "customers", "hotels", "debts", "projects", "messages", "reports", "history", "staff", "notebook", "calculator"],
+  manager: ["dashboard", "sales", "services", "products", "suppliers", "import", "expenses", "customers", "hotels", "debts", "projects", "contracts", "messages", "reports", "history", "staff", "notebook", "calculator"],
   accountant: ["dashboard", "expenses", "projects", "reports", "history", "customers", "messages", "staff", "notebook", "calculator"],
   cashier: ["dashboard", "history", "sales", "services", "products", "customers", "debts", "messages", "staff", "notebook", "calculator"],
   storekeeper: ["dashboard", "history", "products", "suppliers", "import", "messages", "staff", "notebook", "calculator"],
