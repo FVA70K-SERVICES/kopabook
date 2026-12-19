@@ -21,7 +21,7 @@
 // open hardening, so installed apps drop the v9 shell and pick up the
 // current bundle instead of serving the old gate-less build. v11: rebrand copy set, Africa and world positioning,
 // so installed apps drop the v10 shell and pick up the new bundle.)
-const SHELL_CACHE = "kopabook-shell-v13"; // v13: contracts feature
+const SHELL_CACHE = "kopabook-shell-v14"; // v14: premium design fix, dark and light
 const API_CACHE = "kopabook-api-v1";
 const API_MAX_ENTRIES = 50;
 

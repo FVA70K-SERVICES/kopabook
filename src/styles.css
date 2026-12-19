@@ -4,7 +4,7 @@
   --bg: #f6f8f6;
   --surface: #ffffff;
   --ink: #14231a;
-  --muted: #5d6f63;
+  --muted: #4c5f53;
   --line: #e3eae4;
   --brand: #15803d;
   --brand-dark: #166534;
@@ -13,8 +13,8 @@
   --gold-soft: #fef3c7;
   --danger: #b91c1c;
   --danger-soft: #fee2e2;
-  --radius: 14px;
-  --shadow: 0 1px 3px rgba(20, 35, 26, 0.08);
+  --radius: 18px;
+  --shadow: 0 14px 36px rgba(20, 35, 26, 0.08);
   --font: "Inter", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -23,7 +23,7 @@
   --bg: #0c130e;
   --surface: #152019;
   --ink: #e9f1eb;
-  --muted: #93a89b;
+  --muted: #a7bcae;
   --line: #243428;
   --brand: #4ade80;
   --brand-dark: #22c55e;
@@ -77,7 +77,7 @@ a:hover { text-decoration: underline; }
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
-.mnav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.mnav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding-top: env(safe-area-inset-top); }
 .brand { font-weight: 800; font-size: 22px; color: var(--ink); letter-spacing: -0.5px; }
 .brand span { color: var(--brand); }
 .mnav-links { display: flex; gap: 22px; align-items: center; }
@@ -109,7 +109,7 @@ a:hover { text-decoration: underline; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
   gap: 8px; border: 0; cursor: pointer; font-weight: 600;
-  border-radius: 10px; padding: 12px 22px; font-size: 15px;
+  border-radius: 12px; padding: 13px 24px; min-height: 48px; font-size: 15px;
   transition: transform 0.06s ease, background 0.15s ease;
 }
 .btn:active { transform: scale(0.98); }
@@ -142,11 +142,11 @@ a:hover { text-decoration: underline; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
 .card {
   background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow);
+  border-radius: 22px; padding: 26px; box-shadow: var(--shadow);
 }
 .card h3 { margin: 0 0 8px; font-size: 18px; }
 .card p { margin: 0; color: var(--muted); font-size: 15px; }
-.card .icon { font-size: 30px; margin-bottom: 12px; }
+.card .icon { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 27px; background: var(--brand-soft); margin-bottom: 16px; }
 
 /* ---------- pricing ---------- */
 .price-card { text-align: center; }
@@ -652,3 +652,9 @@ body.kb-in-app #fva-chat-window {
 @media (prefers-reduced-motion: reduce) {
   .dist-tab, .dist-svg * { transition: none !important; animation: none !important; }
 }
+
+/* premium polish 2026-12-19 */
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.mnav-menu-btn { min-width: 44px; min-height: 44px; }
+.mfooter { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

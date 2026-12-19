@@ -144,29 +144,34 @@ const MODULES = [
 
 function TierBadge(props) {
   var access = props.access; var tiers = props.tiers;
-  var label = "Free forever"; var fg = "#15803d"; var bg = "#f0fdf4";
-  if (access === "paid") { label = "Paid plans" + (tiers ? ": " + tiers : ""); fg = "#b45309"; bg = "#fefce8"; }
-  else if (access === "tiered") { label = "Free plus paid plans"; fg = "#1d4ed8"; bg = "#eff6ff"; }
-  return <span className="tier-badge" style={{ color: fg, background: bg, border: "1px solid " + fg + "55" }}>{label}</span>;
+  var label = "Included free"; var cls = "tier-free";
+  if (access === "paid") { label = "Paid plans" + (tiers ? ": " + tiers : ""); cls = "tier-paid"; }
+  else if (access === "tiered") { label = "Free plus paid plans"; cls = "tier-mixed"; }
+  return <span className={"tier-badge " + cls}>{label}</span>;
 }
 
 const SHOWCASE_CSS = `
-.tier-badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin: 8px 0 10px; }
+.tier-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; padding: 5px 11px; border-radius: 999px; margin: 8px 0 12px; border: 1px solid var(--line); background: var(--brand-soft); color: var(--brand-dark); }
+.tier-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+[data-theme="dark"] .tier-badge { color: #86efac; }
+.tier-paid { background: var(--gold-soft); color: var(--gold); }
+[data-theme="dark"] .tier-paid { color: #fcd34d; }
+.tier-mixed { background: var(--surface); color: var(--ink); }
 .showcase-tabs { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 28px 0 6px; }
-.showcase-tab { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.showcase-tab { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 10px 18px; min-height: 44px; font-size: 14px; font-weight: 700; cursor: pointer; }
 .showcase-tab.active { background: var(--brand); border-color: var(--brand); color: #fff; }
-.tour-panel { display: grid; grid-template-columns: 300px 1fr; gap: 36px; align-items: center; margin: 26px auto 8px; max-width: 920px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 30px; }
+.tour-panel { display: grid; grid-template-columns: 300px 1fr; gap: 36px; align-items: center; margin: 26px auto 8px; max-width: 920px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 34px; box-shadow: 0 24px 60px rgba(10,30,18,.10); }
 .tour-visual { display: flex; justify-content: center; }
 .tour-bullets { margin: 14px 0 0; padding-left: 20px; color: var(--muted); }
 .tour-bullets li { margin-bottom: 8px; }
 .tour-bar-row { display: flex; align-items: flex-end; gap: 8px; height: 110px; margin-top: 10px; }
 .tour-bar { flex: 1; background: linear-gradient(180deg, #16a34a, #15803d); border-radius: 6px 6px 0 0; }
 .chat-u { background: #15803d; color: #fff; border-radius: 14px 14px 4px 14px; padding: 10px 12px; font-size: 13px; margin: 8px 0 8px 34px; }
-.chat-a { background: #f0fdf4; color: #14532d; border-radius: 14px 14px 14px 4px; padding: 10px 12px; font-size: 13px; margin: 8px 34px 8px 0; }
-.role-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 9px 0; border-bottom: 1px solid #f0f0f0; }
-.role-tag { font-size: 11px; font-weight: 700; background: #f0fdf4; color: #15803d; border-radius: 999px; padding: 3px 10px; }
-.stock-tag { display: inline-block; font-size: 11px; font-weight: 700; background: #fef3c7; color: #92400e; border-radius: 999px; padding: 3px 10px; margin-left: 8px; }
-.stock-ok { display: inline-block; font-size: 11px; font-weight: 700; background: #f0fdf4; color: #15803d; border-radius: 999px; padding: 3px 10px; margin-left: 8px; }
+.chat-a { background: var(--brand-soft); color: var(--ink); border-radius: 14px 14px 14px 4px; padding: 10px 12px; font-size: 13px; margin: 8px 34px 8px 0; }
+.role-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+.role-tag { font-size: 11px; font-weight: 700; background: var(--brand-soft); color: var(--brand-dark); border-radius: 999px; padding: 3px 10px; }
+.stock-tag { display: inline-block; font-size: 11px; font-weight: 700; background: var(--gold-soft); color: var(--gold); border-radius: 999px; padding: 3px 10px; margin-left: 8px; }
+.stock-ok { display: inline-block; font-size: 11px; font-weight: 700; background: var(--brand-soft); color: var(--brand-dark); border-radius: 999px; padding: 3px 10px; margin-left: 8px; }
 .compare-wrap { overflow-x: auto; margin-top: 26px; border: 1px solid var(--line); border-radius: 14px; }
 .compare-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 660px; }
 .compare-table th, .compare-table td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -179,12 +184,12 @@ const SHOWCASE_CSS = `
 
 function MiniPhone(props) {
   return (
-    <div style={{ width: 280, maxWidth: "78vw", borderRadius: 32, border: "9px solid #111", background: "#fff", overflow: "hidden", boxShadow: "0 20px 50px rgba(0,0,0,0.16)", textAlign: "left" }}>
-      <div style={{ background: "#15803d", color: "#fff", padding: "12px 14px" }}>
-        <div style={{ fontWeight: 700, fontSize: 14 }}>KopaBook</div>
-        <div style={{ fontSize: 11, opacity: 0.9 }}>Demo Provisions Store</div>
+    <div className="mini-phone">
+      <div className="mini-phone-head">
+        <div style={{ fontWeight: 800, fontSize: 14 }}>KopaBook</div>
+        <div style={{ fontSize: 11, opacity: 0.92 }}>Demo Provisions Store</div>
       </div>
-      <div style={{ padding: 12, minHeight: 290, color: "#111" }}>{props.children}</div>
+      <div className="mini-phone-body">{props.children}</div>
     </div>
   );
 }
@@ -194,29 +199,29 @@ const TOUR_TABS = [
     desc: "The cart builder finds your product as you type. Set the quantity, record how the customer paid, and save. That is the whole job.",
     bullets: ["Product search with quantity steppers", "Cash, transfer and your own payment methods", "Partial payments become debts on their own"],
     phone: (<div>
-      <div style={{ fontSize: 13, padding: "9px 0", borderBottom: "1px solid #f0f0f0" }}>Rice x2 <span style={{ float: "right", fontWeight: 700 }}>&#8358;1,000</span></div>
-      <div style={{ fontSize: 13, padding: "9px 0", borderBottom: "1px solid #f0f0f0" }}>Palm Oil x1 <span style={{ float: "right", fontWeight: 700 }}>&#8358;1,200</span></div>
+      <div style={{ fontSize: 13, padding: "9px 0", borderBottom: "1px solid var(--line)" }}>Rice x2 <span style={{ float: "right", fontWeight: 700 }}>&#8358;1,000</span></div>
+      <div style={{ fontSize: 13, padding: "9px 0", borderBottom: "1px solid var(--line)" }}>Palm Oil x1 <span style={{ float: "right", fontWeight: 700 }}>&#8358;1,200</span></div>
       <div style={{ fontSize: 13, padding: "9px 0" }}>Beans x1 <span style={{ float: "right", fontWeight: 700 }}>&#8358;800</span></div>
       <div style={{ marginTop: 12, background: "#15803d", color: "#fff", textAlign: "center", padding: 10, borderRadius: 10, fontWeight: 700, fontSize: 14 }}>+ Record sale</div>
-      <div style={{ fontSize: 12, color: "#666", marginTop: 8 }}>Cash &#183; change &#8358;0</div>
+      <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8 }}>Cash &#183; change &#8358;0</div>
     </div>) },
   { id: "stock", label: "Stock", icon: "\uD83D\uDCE6", title: "Stock that tracks itself", access: "free",
     desc: "Add a product once with its price and quantity. From then on KopaBook deducts stock with every sale and warns you before anything runs out.",
     bullets: ["Units of measure: piece, kg, litre and more", "Every movement written to your stock ledger", "Low-stock alerts before the shelf runs empty"],
     phone: (<div>
-      <div style={{ fontSize: 13, padding: "9px 0", borderBottom: "1px solid #f0f0f0" }}>Rice <span className="stock-ok">48 pcs</span></div>
-      <div style={{ fontSize: 13, padding: "9px 0", borderBottom: "1px solid #f0f0f0" }}>Palm Oil <span className="stock-ok">12 litres</span></div>
+      <div style={{ fontSize: 13, padding: "9px 0", borderBottom: "1px solid var(--line)" }}>Rice <span className="stock-ok">48 pcs</span></div>
+      <div style={{ fontSize: 13, padding: "9px 0", borderBottom: "1px solid var(--line)" }}>Palm Oil <span className="stock-ok">12 litres</span></div>
       <div style={{ fontSize: 13, padding: "9px 0" }}>Beans <span className="stock-tag">Low: 3 pcs</span></div>
-      <div style={{ fontSize: 12, color: "#666", marginTop: 8 }}>Every sale deducts stock by itself.</div>
+      <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8 }}>Every sale deducts stock by itself.</div>
     </div>) },
   { id: "owed", label: "Debts", icon: "\uD83D\uDC65", title: "Never lose track of who owes you", access: "free",
     desc: "When a customer does not pay in full, the balance becomes a debt on their name. You always know exactly who owes what.",
     bullets: ["A running debt ledger per customer", "Customers pay back bit by bit", "Overpayments return as change, never negative debt"],
     phone: (<div>
-      <div style={{ fontSize: 13, padding: "9px 0", borderBottom: "1px solid #f0f0f0" }}>Mama Nkechi <span style={{ float: "right", fontWeight: 700 }}>&#8358;4,500</span></div>
-      <div style={{ fontSize: 13, padding: "9px 0", borderBottom: "1px solid #f0f0f0" }}>Emeka <span style={{ float: "right", fontWeight: 700 }}>&#8358;1,700</span></div>
+      <div style={{ fontSize: 13, padding: "9px 0", borderBottom: "1px solid var(--line)" }}>Mama Nkechi <span style={{ float: "right", fontWeight: 700 }}>&#8358;4,500</span></div>
+      <div style={{ fontSize: 13, padding: "9px 0", borderBottom: "1px solid var(--line)" }}>Emeka <span style={{ float: "right", fontWeight: 700 }}>&#8358;1,700</span></div>
       <div style={{ fontSize: 13, padding: "9px 0" }}>Aisha <span style={{ float: "right", fontWeight: 700, color: "#15803d" }}>Paid up</span></div>
-      <div style={{ fontSize: 12, color: "#666", marginTop: 8 }}>Partial payments tracked bit by bit.</div>
+      <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8 }}>Partial payments tracked bit by bit.</div>
     </div>) },
   { id: "reports", label: "Reports", icon: "\uD83D\uDCC8", title: "See your business clearly", access: "paid", tiers: "Starter, Solo and Pro",
     desc: "Your numbers turned into plain answers: what made money, what moved fastest, what is sitting still, and how customers paid.",
@@ -230,7 +235,7 @@ const TOUR_TABS = [
         <div className="tour-bar" style={{ height: "85%" }} />
         <div className="tour-bar" style={{ height: "100%" }} />
       </div>
-      <div style={{ fontSize: 12, color: "#666", marginTop: 8 }}>Best sellers, slow movers, CSV export.</div>
+      <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8 }}>Best sellers, slow movers, CSV export.</div>
     </div>) },
   { id: "team", label: "Team", icon: "\uD83E\uDDD1\u200D\uD83D\uDCBC", title: "Staff without chaos", access: "free",
     desc: "Give attendants exactly what they need to work and nothing more. You keep products, settings and money matters to yourself.",
@@ -239,7 +244,7 @@ const TOUR_TABS = [
       <div className="role-row"><span>Amara (you)</span><span className="role-tag">Owner</span></div>
       <div className="role-row"><span>Chidi</span><span className="role-tag">Cashier</span></div>
       <div className="role-row"><span>Fatima</span><span className="role-tag">Storekeeper</span></div>
-      <div style={{ fontSize: 12, color: "#666", marginTop: 8 }}>Each role sees only its own workspace.</div>
+      <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8 }}>Each role sees only its own workspace.</div>
     </div>) },
   { id: "ai", label: "Kopa AI", icon: "\uD83E\uDD16", title: "Ask about your business in plain words", access: "tiered",
     desc: "Ask Kopa how today went, what is low on stock, or who owes you. On paid plans Kopa does the recording too, just by chatting.",
@@ -298,12 +303,12 @@ const BOOK_PAGES = [
 
 function BookVisual(props) {
   var kind = props.kind;
-  var row = { fontSize: 10.5, padding: "4px 0", borderBottom: "1px solid #f0ead6" };
+  var row = { fontSize: 12.5, padding: "7px 0", color: "var(--ink)", borderBottom: "1px solid var(--line)" };
   var money = { float: "right", fontWeight: 700 };
   if (kind === "dashboard") return (<div>
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 5, marginBottom: 5 }}>
-      <div style={{ background: "#f0fdf4", borderRadius: 7, padding: 5 }}><div style={{ fontSize: 8, color: "#666" }}>Sales today</div><div style={{ fontWeight: 800, fontSize: 12 }}>&#8358;24,500</div></div>
-      <div style={{ background: "#fefce8", borderRadius: 7, padding: 5 }}><div style={{ fontSize: 8, color: "#666" }}>Owed to you</div><div style={{ fontWeight: 800, fontSize: 12 }}>&#8358;6,200</div></div>
+      <div style={{ background: "var(--brand-soft)", borderRadius: 10, padding: 5 }}><div style={{ fontSize: 9, color: "var(--muted)", fontWeight: 600 }}>Sales today</div><div style={{ fontWeight: 800, fontSize: 12 }}>&#8358;24,500</div></div>
+      <div style={{ background: "var(--gold-soft)", borderRadius: 10, padding: 5 }}><div style={{ fontSize: 9, color: "var(--muted)", fontWeight: 600 }}>Owed to you</div><div style={{ fontWeight: 800, fontSize: 12 }}>&#8358;6,200</div></div>
     </div>
     <div style={row}>Rice x2 <span style={money}>&#8358;1,000</span></div>
     <div style={row}>Palm Oil x1 <span style={money}>&#8358;1,200</span></div>
@@ -321,12 +326,12 @@ function BookVisual(props) {
   if (kind === "debts") return (<div>
     <div style={row}>Mama Nkechi <span style={money}>&#8358;4,500</span></div>
     <div style={row}>Emeka <span style={money}>&#8358;1,700</span></div>
-    <div style={{ fontSize: 10, color: "#6b6250", marginTop: 5 }}>Paid bit by bit, tracked fully.</div>
+    <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 5 }}>Paid bit by bit, tracked fully.</div>
   </div>);
   if (kind === "expenses") return (<div>
     <div style={row}>Transport <span style={money}>&#8358;500</span></div>
     <div style={row}>Stock purchase <span style={money}>&#8358;12,000</span></div>
-    <div style={{ fontSize: 10, color: "#6b6250", marginTop: 5 }}>Logged by category.</div>
+    <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 5 }}>Logged by category.</div>
   </div>);
   if (kind === "reports") return (<div>
     <div className="tour-bar-row" style={{ height: 64, marginTop: 2 }}>
@@ -336,15 +341,15 @@ function BookVisual(props) {
       <div className="tour-bar" style={{ height: "85%" }} />
       <div className="tour-bar" style={{ height: "100%" }} />
     </div>
-    <div style={{ fontSize: 10, color: "#6b6250", marginTop: 5 }}>Profit trend, best sellers, CSV export.</div>
+    <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 5 }}>Profit trend, best sellers, CSV export.</div>
   </div>);
   if (kind === "receipt") return (<div>
-    <div style={{ border: "1.5px dashed #b9ac86", borderRadius: 8, padding: 8, textAlign: "center" }}>
-      <div style={{ fontSize: 9, letterSpacing: 2, color: "#6b6250" }}>RECEIPT</div>
+    <div style={{ border: "1.5px dashed var(--line)", borderRadius: 8, padding: 8, textAlign: "center" }}>
+      <div style={{ fontSize: 9, letterSpacing: 2, color: "var(--muted)" }}>RECEIPT</div>
       <div style={{ fontWeight: 800, fontSize: 14, margin: "3px 0" }}>&#8358;3,000</div>
-      <div style={{ fontSize: 9, color: "#6b6250" }}>Paid &#183; Thank you</div>
+      <div style={{ fontSize: 9, color: "var(--muted)" }}>Paid &#183; Thank you</div>
     </div>
-    <div style={{ fontSize: 10, color: "#6b6250", marginTop: 5 }}>WhatsApp share or PNG image.</div>
+    <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 5 }}>WhatsApp share or PNG image.</div>
   </div>);
   if (kind === "ai") return (<div>
     <div className="chat-u" style={{ fontSize: 10.5, margin: "5px 0 5px 22px" }}>How did we do today?</div>
@@ -352,38 +357,38 @@ function BookVisual(props) {
   </div>);
   if (kind === "projects") return (<div>
     <div style={{ fontSize: 10.5, fontWeight: 700 }}>Shop renovation</div>
-    <div style={{ height: 8, background: "#eee9d5", borderRadius: 99, marginTop: 6 }}>
+    <div style={{ height: 8, background: "var(--line)", borderRadius: 99, marginTop: 6 }}>
       <div style={{ width: "65%", height: "100%", background: "#15803d", borderRadius: 99 }} />
     </div>
-    <div style={{ fontSize: 10, color: "#6b6250", marginTop: 5 }}>3 of 5 milestones done</div>
+    <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 5 }}>3 of 5 milestones done</div>
   </div>);
   if (kind === "shipments") return (<div>
     <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 8 }}>
       <span style={{ width: 14, height: 14, borderRadius: "50%", background: "#15803d" }} />
       <span style={{ flex: 1, height: 2, background: "#15803d" }} />
       <span style={{ width: 14, height: 14, borderRadius: "50%", background: "#15803d" }} />
-      <span style={{ flex: 1, height: 2, background: "#ddd5b8" }} />
-      <span style={{ width: 14, height: 14, borderRadius: "50%", border: "2px solid #b9ac86" }} />
+      <span style={{ flex: 1, height: 2, background: "var(--line)" }} />
+      <span style={{ width: 14, height: 14, borderRadius: "50%", border: "2px solid var(--line)" }} />
     </div>
-    <div style={{ fontSize: 10, color: "#6b6250", marginTop: 5 }}>Pending &#183; Shipped &#183; Delivered</div>
+    <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 5 }}>Pending &#183; Shipped &#183; Delivered</div>
   </div>);
   if (kind === "hotel") return (<div>
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 5, marginTop: 4 }}>
       <div style={{ background: "#15803d", color: "#fff", borderRadius: 7, padding: 6, fontSize: 10, fontWeight: 700 }}>101 &#183; In</div>
       <div style={{ background: "#15803d", color: "#fff", borderRadius: 7, padding: 6, fontSize: 10, fontWeight: 700 }}>102 &#183; In</div>
-      <div style={{ border: "1.5px solid #b9ac86", borderRadius: 7, padding: 5, fontSize: 10, color: "#6b6250" }}>103 &#183; Free</div>
-      <div style={{ border: "1.5px solid #b9ac86", borderRadius: 7, padding: 5, fontSize: 10, color: "#6b6250" }}>104 &#183; Free</div>
+      <div style={{ border: "1.5px solid var(--line)", borderRadius: 7, padding: 5, fontSize: 10, color: "var(--muted)" }}>103 &#183; Free</div>
+      <div style={{ border: "1.5px solid var(--line)", borderRadius: 7, padding: 5, fontSize: 10, color: "var(--muted)" }}>104 &#183; Free</div>
     </div>
   </div>);
   if (kind === "messages") return (<div>
     <div className="chat-u" style={{ fontSize: 10.5, margin: "5px 0 5px 22px" }}>New stock just arrived. Come and see.</div>
-    <div style={{ fontSize: 10, color: "#6b6250", marginTop: 5 }}>Sent to 48 customers on WhatsApp.</div>
+    <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 5 }}>Sent to 48 customers on WhatsApp.</div>
   </div>);
   if (kind === "notebook") return (<div style={{ marginTop: 4 }}>
-    <div style={{ borderBottom: "1px solid #d8cfb2", height: 16 }} />
-    <div style={{ borderBottom: "1px solid #d8cfb2", height: 16 }} />
-    <div style={{ borderBottom: "1px solid #d8cfb2", height: 16 }} />
-    <div style={{ fontSize: 10, color: "#6b6250", marginTop: 5 }}>Shared notes and private notes.</div>
+    <div style={{ borderBottom: "1px solid var(--line)", height: 16 }} />
+    <div style={{ borderBottom: "1px solid var(--line)", height: 16 }} />
+    <div style={{ borderBottom: "1px solid var(--line)", height: 16 }} />
+    <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 5 }}>Shared notes and private notes.</div>
   </div>);
   return (<div>
     <div className="role-row" style={{ fontSize: 11 }}><span>Chidi</span><span className="role-tag">Cashier</span></div>
@@ -539,7 +544,7 @@ function RealBook() {
           <div className="bk-spread">
             <div className="bk-side bk-side-l">
               <div style={{ fontSize: 13, fontWeight: 800, color: "#14532d" }}>KopaBook</div>
-              <div style={{ fontSize: 11.5, color: "#6b6250", marginTop: 8, lineHeight: 1.5 }}>Every naira, every sale, every debt.<br />Written down.</div>
+              <div style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 8, lineHeight: 1.5 }}>Every naira, every sale, every debt.<br />Written down.</div>
             </div>
             <div className="bk-side bk-side-r">
               <BookPageFace page={BOOK_PAGES[0]} num={1} />
@@ -577,6 +582,40 @@ function RealBook() {
   );
 }
 
+
+
+const PREMIUM_CSS = `
+.mini-phone { width: 280px; max-width: 78vw; border-radius: 36px; border: 9px solid #101812; background: var(--surface); overflow: hidden; box-shadow: 0 28px 64px rgba(8,28,16,.22); text-align: left; }
+.mini-phone-head { background: linear-gradient(135deg, #166534, #15803d); color: #fff; padding: 14px 16px; }
+.mini-phone-body { padding: 14px; min-height: 290px; color: var(--ink); background: var(--surface); }
+.premium-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 34px; text-align: left; }
+.premium-card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 22px; box-shadow: 0 18px 44px rgba(10,30,18,.08); display: flex; flex-direction: column; }
+.premium-card .p-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; background: var(--brand-soft); margin-bottom: 14px; }
+.premium-card h3 { margin: 0; font-size: 17px; letter-spacing: -.02em; color: var(--ink); }
+.premium-visual { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); min-height: 92px; }
+.premium-caption { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 6px; }
+@media (max-width: 640px) { .premium-grid { grid-template-columns: 1fr; } .premium-card { padding: 20px; } }
+@media (prefers-reduced-motion: reduce) { .premium-card { transition: none; } }
+`;
+function PremiumShowcase() {
+  return (
+    <div className="wrap">
+      <div className="premium-grid">
+        {BOOK_PAGES.map((page) => (
+          <article className="premium-card" key={page.name}>
+            <div className="p-icon" aria-hidden="true">{page.icon}</div>
+            <h3>{page.name}</h3>
+            <div><TierBadge access={page.access} tiers={page.tiers} /></div>
+            <p className="premium-caption">{page.caption}</p>
+            <div className="premium-visual"><BookVisual kind={page.visual} /></div>
+          </article>
+        ))}
+      </div>
+      <p style={{ textAlign: "center", color: "var(--muted)", fontSize: 13, marginTop: 18 }}>Illustrative screens with sample figures. Your real records replace them in the app.</p>
+      <style>{PREMIUM_CSS}</style>
+    </div>
+  );
+}
 
 // ---- Get the app: Android APK download + iPhone home-screen steps ----
 const DOWNLOAD_CSS = `
@@ -777,25 +816,25 @@ export function LandingPage() {
               <div className="phone-tilt" id="kb-phone">
                 <div className="float-chip chip-a"><span className="chip-tick">✓</span>Sale recorded · Rice x2</div>
                 <div className="float-chip chip-b"><span className="chip-tick">✓</span>Debt reminder sent</div>
-                <div style={{ width: 300, maxWidth: "86vw", borderRadius: 36, border: "10px solid #111", background: "#fff", overflow: "hidden", boxShadow: "0 24px 60px rgba(0,0,0,0.18), 0 0 90px rgba(21,128,61,0.22)", textAlign: "left" }}>
+                <div style={{ width: 300, maxWidth: "86vw", borderRadius: 36, border: "10px solid #101812", background: "var(--surface)", color: "var(--ink)", overflow: "hidden", boxShadow: "0 24px 60px rgba(0,0,0,0.18), 0 0 90px rgba(21,128,61,0.22)", textAlign: "left" }}>
                   <div style={{ background: "#15803d", color: "#fff", padding: "14px 16px" }}>
                     <div style={{ fontWeight: 700, fontSize: 15 }}>Demo Provisions Store</div>
                     <div style={{ fontSize: 12, opacity: 0.9 }}>Today at a glance</div>
                   </div>
                   <div style={{ padding: 14 }}>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }}>
-                      <div style={{ background: "#f0fdf4", borderRadius: 12, padding: 10 }}>
-                        <div style={{ fontSize: 11, color: "#666" }}>Sales today</div>
+                      <div style={{ background: "var(--brand-soft)", borderRadius: 14, padding: 10 }}>
+                        <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600 }}>Sales today</div>
                         <div style={{ fontWeight: 800, fontSize: 18 }}>&#8358;4,000</div>
                       </div>
-                      <div style={{ background: "#fefce8", borderRadius: 12, padding: 10 }}>
-                        <div style={{ fontSize: 11, color: "#666" }}>Owed to you</div>
+                      <div style={{ background: "var(--gold-soft)", borderRadius: 14, padding: 10 }}>
+                        <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600 }}>Owed to you</div>
                         <div style={{ fontWeight: 800, fontSize: 18 }}>&#8358;1,700</div>
                       </div>
                     </div>
                     <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Recent sales</div>
-                    <div style={{ fontSize: 13, padding: "8px 0", borderBottom: "1px solid #f0f0f0" }}>Rice x2 &#183; &#8358;1,000</div>
-                    <div style={{ fontSize: 13, padding: "8px 0", borderBottom: "1px solid #f0f0f0" }}>Palm Oil x1 &#183; &#8358;1,200</div>
+                    <div style={{ fontSize: 13, padding: "8px 0", borderBottom: "1px solid var(--line)" }}>Rice x2 &#183; &#8358;1,000</div>
+                    <div style={{ fontSize: 13, padding: "8px 0", borderBottom: "1px solid var(--line)" }}>Palm Oil x1 &#183; &#8358;1,200</div>
                     <div style={{ fontSize: 13, padding: "8px 0" }}>Beans x1 &#183; &#8358;800</div>
                     <div style={{ marginTop: 12, background: "#15803d", color: "#fff", textAlign: "center", padding: 10, borderRadius: 10, fontWeight: 700, fontSize: 14 }}>+ Record sale</div>
                   </div>
@@ -825,9 +864,9 @@ export function LandingPage() {
             <section className="section" id="kb-book-section" style={{ overflow: "hidden" }}>
         <div className="wrap" style={{ textAlign: "center" }}>
           <h2>The notebook became an app</h2>
-          <p className="sub">Watch the book open. Every page inside is a real tool in KopaBook, in the order you use them.</p>
+          <p className="sub">Every card below is a real tool in KopaBook, in the order you use them.</p>
         </div>
-        <RealBook />
+        <PremiumShowcase />
         <div className="wrap" style={{ textAlign: "center", marginTop: 6 }}>
           <a href="/register" className="btn btn-primary">Start free</a>
         </div>
@@ -836,7 +875,7 @@ export function LandingPage() {
       <section className="section" id="kb-showcase">
         <div className="wrap">
           <h2>Everything inside KopaBook</h2>
-          <p className="sub">Every tool in the real app, explained plainly. Take the tour, then browse the full list. Green means free forever, gold means paid plans.</p>
+          <p className="sub">Every tool in the real app, explained plainly. Take the tour, then browse the full list. Included free means no payment needed. Gold means paid plans.</p>
           <ShowcaseTour />
           <div className="grid" style={{ marginTop: 44 }}>
             {MODULES.map((m) => (
@@ -956,7 +995,7 @@ export function FeaturesPage() {
       <section className="section">
         <div className="wrap">
           <h1>Everything in KopaBook</h1>
-          <p className="sub">Every tool in the real app, explained plainly. Designed around how merchants across Africa and the world actually work: transfers, WhatsApp orders, walk-ins and trust-based credit. Green means free forever, gold means paid plans.</p>
+          <p className="sub">Every tool in the real app, explained plainly. Designed around how merchants across Africa and the world actually work: transfers, WhatsApp orders, walk-ins and trust-based credit. Included free means no payment needed. Gold means paid plans.</p>
           <div className="grid">
             {MODULES.map((m) => (
               <div className="card" key={m.name}>
