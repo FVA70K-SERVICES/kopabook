@@ -1,19 +1,23 @@
 import { useEffect, useState } from "react";
-import AdminAiPanel from "../components/AdminAiPanel";
 
-// The merged chat home. One chat, two clear doors for every store, plus a
-// third door that only the platform owner ever sees:
+// The Chatbot Center. One center, two clear doors for every store:
 // /app/chat          -> the doors
 // /app/chat/ai       -> Ask Kopa AI (the shop's AI assistant)
 // /app/chat/support  -> Kopa Support (the FVA70K team)
-// /app/chat/admin    -> Admin AI (platform owner only; session.user
-//                       .isPlatformAdmin comes from the server auth context,
-//                       never from anything the client can set)
+// Chatbot Center shows Ask Kopa and Support only (Fortune 2026-12-19:
+// no admin in the center). Admin AI elsewhere is not surfaced here.
 // The chat panel itself is the FVAChat widget; this page is the clean,
 // linkable home for it and opens the panel on the right side.
 export default function ChatPage({ side, session }) {
+  const isGuest = !!(session && session.guest);
+  const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine !== false);
+  useEffect(() => {
+    const on = () => setOnline(true); const off = () => setOnline(false);
+    window.addEventListener("online", on); window.addEventListener("offline", off);
+    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); };
+  }, []);
   const isPlatformOwner = !!(session && session.user && session.user.isPlatformAdmin);
-  const active = side === "ai" ? "ai" : side === "support" ? "support" : side === "admin" && isPlatformOwner ? "admin" : null;
+  const active = side === "ai" ? "ai" : side === "support" ? "support" : null;
   // The chat panel itself lives in the FVAChat widget (owned by round 5).
   // This page only tracks whether it has opened yet, so the support side
   // shows a clear opening state and a retry instead of silence.
@@ -87,7 +91,6 @@ export default function ChatPage({ side, session }) {
 
   useEffect(() => {
     if (!active) return;
-    if (active === "admin") return;
     let stopped = false;
     let timer = null;
     const startedAt = Date.now();
@@ -115,13 +118,27 @@ export default function ChatPage({ side, session }) {
     setOpenAttempt((a) => a + 1);
   };
 
+  if (isGuest) {
+    return (
+      <div>
+        <div className="page-head"><h1>Chatbot Center</h1></div>
+        <div className="card chat-lock-card">
+          <div className="icon">🔒</div>
+          <h3>Chat needs a free account</h3>
+          <p className="hint">Guest mode covers the free book on this phone. Ask Kopa and Kopa Support are account features, so your records and support thread stay safe and scoped to your business. Create a free account and your guest records move up with you.</p>
+          <p><a className="btn btn-primary" href="/register">Create free account</a></p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="page-head">
-        <h1>Chat</h1>
+        <h1>Chatbot Center</h1>
       </div>
       <p className="hint" style={{ maxWidth: 640 }}>
-        One chat, {isPlatformOwner ? "three" : "two"} clear doors, and switching sides never loses the thread.
+        One center, two clear doors, and switching sides never loses the thread.
         Ask Kopa AI keeps the last 24 hours. Kopa Support conversations are
         kept as a record, so you and the FVA70K team can always look back at
         what was said.
@@ -155,19 +172,34 @@ export default function ChatPage({ side, session }) {
           <span className="btn btn-secondary btn-sm" style={{ marginTop: 14 }}>{isPlatformOwner ? "Open support inbox" : "Open Kopa Support"}</span>
         </a>
 
-        {isPlatformOwner && (
-          <a href="/app/chat/admin" className={"card chat-door-card" + (active === "admin" ? " active" : "")}>
-            <div className="icon">🛡️</div>
-            <h3>Admin AI</h3>
-            <p>
-              Platform owner's desk. Briefings, platform tools and actions across KopaBook itself.
-            </p>
-            <span className="btn btn-primary btn-sm" style={{ marginTop: 14 }}>Open Admin AI</span>
-          </a>
-        )}
       </div>
 
-      {active && active !== "admin" && (
+      {!online && (
+        <div className="card chat-offline" role="status" style={{ marginTop: 16 }}>
+          <h3>You are offline</h3>
+          <p className="hint">Chat needs connection. Your book still works offline, and records you add now stay on this phone until you are back online.</p>
+        </div>
+      )}
+
+      <h2 className="chat-section-title">Quick actions</h2>
+      <div className="chat-quick-grid">
+        <a className="card chat-quick-card" href="/app/chat/ai"><span className="icon">🧾</span><strong>Record a sale by chat</strong><span>Tell Ask Kopa, check the Confirm card, tap Confirm.</span></a>
+        <a className="card chat-quick-card" href="/app/debts"><span className="icon">👥</span><strong>Check debtors</strong><span>Who owes you, and how much.</span></a>
+        <a className="card chat-quick-card" href="/app/products"><span className="icon">📦</span><strong>Low stock</strong><span>See products running low.</span></a>
+        <a className="card chat-quick-card" href="/app/dashboard"><span className="icon">📊</span><strong>Today summary</strong><span>Sales, expenses and debts at a glance.</span></a>
+        <a className="card chat-quick-card" href="/app/contracts"><span className="icon">✍️</span><strong>Create contract</strong><span>Plain templates, sign on phone, PDF copy.</span></a>
+        <a className="card chat-quick-card" href="/app/projects"><span className="icon">🗂️</span><strong>Project status</strong><span>Progress, budget and project profit.</span></a>
+      </div>
+
+      <div className="card chat-confirm-note" style={{ marginTop: 16 }}>
+        <h3>You stay in control</h3>
+        <p className="hint">Chat only proposes. Nothing is recorded or changed until you tap Confirm on the card it shows you. Tap Cancel and nothing happens. Ask Kopa keeps the last 24 hours and clears on login; your Support thread is kept as a record.</p>
+        <button className="btn btn-secondary btn-sm" type="button" onClick={() => { try { localStorage.removeItem("fva_chat_session_kopabook"); } catch {} try { if (window.FVAChat && window.FVAChat.close) window.FVAChat.close(); } catch {} setChatReady(false); }}>
+          Clear Ask chat on this phone
+        </button>
+      </div>
+
+      {active && (
         <div className="card" style={{ marginTop: 16 }}>
           <h3>{active === "ai" ? "Ask Kopa AI" : "Kopa Support"} is open</h3>
           <p className="hint">
@@ -201,33 +233,7 @@ export default function ChatPage({ side, session }) {
         </div>
       )}
 
-      {active === "admin" && (
-        <div className="card" style={{ marginTop: 16 }}>
-          <h3>Admin AI is open</h3>
-          <p className="hint">
-            You are on the Admin AI side. This is the platform owner's desk, separate from your shop assistant and from Kopa Support.
-          </p>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <a className="btn btn-secondary btn-sm" href="/app/chat/ai">
-              Switch to Ask Kopa AI
-            </a>
-            <a className="btn btn-secondary btn-sm" href="/app/chat/support">
-              Switch to Kopa Support
-            </a>
-            <a className="btn btn-secondary btn-sm" href="/app/chat">Back to chat home</a>
-          </div>
-        </div>
-      )}
 
-      {active === "admin" && (
-        <div id="admin-ai-root" data-platform-owner="true">
-          {/* The Admin AI panel itself. This mount follows the shell
-              contract: it renders only for the platform owner, and the
-              panel still re-verifies with the server on mount (a 403
-              shows a notice), so the client flag is never the gate. */}
-          <AdminAiPanel />
-        </div>
-      )}
     </div>
   );
 }

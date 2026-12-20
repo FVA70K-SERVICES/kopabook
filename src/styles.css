@@ -658,3 +658,16 @@ body.kb-in-app #fva-chat-window {
 .mnav-menu-btn { min-width: 44px; min-height: 44px; }
 .mfooter { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* chatbot center 2026-12-19: premium hub, Ask + Support only */
+.chat-section-title{margin:24px 0 12px;font-size:20px}
+.chat-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.chat-quick-card{display:grid;gap:6px;color:var(--ink);min-height:44px;padding:18px}
+.chat-quick-card span{color:var(--muted);font-size:14px;line-height:1.45}
+.chat-quick-card .icon{font-size:26px}
+.chat-quick-card:hover{text-decoration:none;border-color:var(--brand)}
+.chat-door-card{padding:22px}
+.chat-door-card .btn{min-height:44px;display:inline-flex;align-items:center}
+.chat-examples span{min-height:32px;display:inline-flex;align-items:center}
+.chat-lock-card,.chat-offline,.chat-confirm-note{padding:22px}
+.chat-confirm-note .btn{min-height:44px}

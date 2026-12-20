@@ -151,7 +151,7 @@ export default function Layout({ session, children }) {
           </button>
         </div>
         <BusinessSwitcher session={session} collapsed={collapsed} />
-        {!session.guest && (<nav className="snav chat-entry-nav">
+        {(<nav className="snav chat-entry-nav">
           <div className="nav-group">
             <div className="nav-group-label">Chat</div>
             <a href="/app/chat/ai" className="ask-ai-entry" title="Ask Kopa AI">
@@ -160,8 +160,8 @@ export default function Layout({ session, children }) {
             <a href="/app/chat/support" className={navCls("/app/chat/support")} title="Kopa Support">
               <span className="nico">💬</span><span className="lbl">Kopa Support</span>
             </a>
-            <a href="/app/chat" className={path === "/app/chat" ? "active" : ""} title="Chat home">
-              <span className="nico">🏠</span><span className="lbl">Chat home</span>
+            <a href="/app/chat" className={path === "/app/chat" ? "active" : ""} title="Chatbot Center">
+              <span className="nico">🏠</span><span className="lbl">Chatbot Center</span>
             </a>
           </div>
         </nav>)}
