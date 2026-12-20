@@ -77,6 +77,10 @@ const NON_PUBLIC_PATHS = new Set([
 function isNonPublicPath(path) {
   if (NON_PUBLIC_PATHS.has(path)) return true;
   if (path === "/app" || path.startsWith("/app/")) return true;
+  // Token pages must never be indexed: contract signing links, the
+  // verification page and project share links.
+  if (path.startsWith("/contract/") || path === "/verify-contract") return true;
+  if (path.startsWith("/project/")) return true;
   return false;
 }
 

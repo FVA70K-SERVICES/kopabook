@@ -231,18 +231,19 @@ export async function onRequestPost(context) {
       const amt = money(t.amount);
       if (!pid || !(amt > 0)) continue;
       await db.prepare(
-        `INSERT INTO project_transactions (project_id, business_id, kind, amount, description, recorded_by, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO project_transactions (project_id, business_id, kind, amount, category, description, recorded_by, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
       ).bind(pid, bid, t.kind === "income" ? "income" : "expense", amt,
-        str(t.note || t.description, 500), auth.user.id, dateOr(t.created_at, now)).run();
+        str(t.category, 100), str(t.description || t.note, 500),
+        auth.user.id, dateOr(t.created_at, now)).run();
     }
     for (const m of body.milestones || []) {
       const pid = projectMap.get(String(m.project_id));
       if (!pid || !str(m.title, 200)) continue;
       await db.prepare(
-        `INSERT INTO project_milestones (project_id, business_id, title, due_date, status, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)`
-      ).bind(pid, bid, str(m.title, 200), m.due_date || null,
+        `INSERT INTO project_milestones (project_id, business_id, title, description, due_date, status, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
+      ).bind(pid, bid, str(m.title, 200), str(m.description, 1000), m.due_date || null,
         m.status === "done" ? "done" : "pending", dateOr(m.created_at, now)).run();
     }
 

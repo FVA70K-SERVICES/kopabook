@@ -49,6 +49,7 @@ const ProjectsPage = lazy(() => import("./pages/Projects"));
 const ContractsPage = lazy(() => import("./pages/Contracts"));
 const ContractPublicPage = lazyNamed(() => import("./pages/ContractPublic"), "ContractPublicPage");
 const VerifyContractPage = lazyNamed(() => import("./pages/ContractPublic"), "VerifyContractPage");
+const ProjectPublicPage = lazy(() => import("./pages/ProjectPublic"));
 const SettingsPage = lazy(() => import("./pages/Settings"));
 const ActivityPage = lazy(() => import("./pages/Activity"));
 const NotebookPage = lazy(() => import("./pages/Notebook"));
@@ -209,6 +210,15 @@ function AppRoute({ session }) {
     return (
       <Suspense fallback={<PageFallback label="Opening verification..." />}>
         <VerifyContractPage />
+      </Suspense>
+    );
+  }
+
+  // Project share link: public read-only progress, no account needed.
+  if (path.startsWith("/project/")) {
+    return (
+      <Suspense fallback={<PageFallback label="Opening project..." />}>
+        <ProjectPublicPage token={path.split("/")[2] || ""} />
       </Suspense>
     );
   }

@@ -21,7 +21,7 @@
 // open hardening, so installed apps drop the v9 shell and pick up the
 // current bundle instead of serving the old gate-less build. v11: rebrand copy set, Africa and world positioning,
 // so installed apps drop the v10 shell and pick up the new bundle.)
-const SHELL_CACHE = "kopabook-shell-v16"; // v16: hidden team admin surface, announcements banner
+const SHELL_CACHE = "kopabook-shell-v17"; // v17: project portability, share and export, public read-only project page
 const API_CACHE = "kopabook-api-v1";
 const API_MAX_ENTRIES = 50;
 

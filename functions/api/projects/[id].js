@@ -3,6 +3,7 @@
 // PATCH and DELETE stay owner/partner only.
 import { json, safeAudit, projectAccessContext } from "./_lib";
 import { projectTotals } from "./_lib";
+import { ensureShareTables } from "./_portability";
 
 export async function onRequestGet(context) {
   try {
@@ -69,7 +70,12 @@ export async function onRequestDelete(context) {
       return json({ ok: false, message: "Only the project owner can delete a project." }, 403);
     }
 
+    // Share links die with the project: no live link can outlive it.
+    await ensureShareTables(db);
     await db.batch([
+      db.prepare(`DELETE FROM project_share_views WHERE share_link_id IN
+                  (SELECT id FROM project_share_links WHERE project_id = ?)`).bind(id),
+      db.prepare(`DELETE FROM project_share_links WHERE project_id = ?`).bind(id),
       db.prepare(`DELETE FROM project_transactions WHERE project_id = ?`).bind(id),
       db.prepare(`DELETE FROM project_milestones WHERE project_id = ?`).bind(id),
       db.prepare(`DELETE FROM project_members WHERE project_id = ?`).bind(id),

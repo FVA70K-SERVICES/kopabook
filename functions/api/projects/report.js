@@ -1,9 +1,10 @@
-// /api/projects/report — GET the full accountability summary for a project.
-// Returns everything the frontend needs to render the printable report:
-// project details, totals, per-category breakdowns, all transactions,
-// milestones and who recorded what.
+// /api/projects/report: GET the full accountability summary for a
+// project, for the printable report. Project details, totals with
+// profit, per-category breakdowns, all transactions, tasks, team,
+// linked contracts and their recorded payments.
 // Project members (invitees) see ONLY the invited project.
-import { json, projectAccessContext, projectTotals } from "./_lib";
+import { json, projectAccessContext } from "./_lib";
+import { loadProjectBundle } from "./_portability";
 
 export async function onRequestGet(context) {
   try {
@@ -11,8 +12,7 @@ export async function onRequestGet(context) {
     const { auth, db, project, error } = await projectAccessContext(context, projectId);
     if (error) return error;
 
-    const totals = await projectTotals(db, project.id);
-
+    const bundle = await loadProjectBundle(db, project);
     const byCategory = await db
       .prepare(
         `SELECT kind, category, COUNT(*) AS count, COALESCE(SUM(amount), 0) AS total
@@ -22,40 +22,35 @@ export async function onRequestGet(context) {
       .bind(project.id)
       .all();
 
-    const transactions = await db
-      .prepare(
-        `SELECT t.id, t.kind, t.amount, t.category, t.description, t.created_at,
-                u.full_name AS recorded_by_name
-         FROM project_transactions t
-         LEFT JOIN users u ON u.id = t.recorded_by
-         WHERE t.project_id = ?
-         ORDER BY t.created_at ASC, t.id ASC`
-      )
-      .bind(project.id)
-      .all();
-
-    const milestones = await db
-      .prepare(`SELECT id, title, description, due_date, status, created_at FROM project_milestones WHERE project_id = ? ORDER BY id ASC`)
-      .bind(project.id)
-      .all();
-
-    const business = await db
-      .prepare(`SELECT name FROM businesses WHERE id = ?`)
-      .bind(project.business_id)
-      .first();
-
     return json({
       ok: true,
-      generatedAt: new Date().toISOString(),
-      businessName: business?.name || "",
+      generatedAt: bundle.generatedAt,
+      businessName: bundle.businessName,
+      currency: bundle.currency,
       generatedBy: auth.user.full_name || auth.user.name || "",
       project,
-      totals,
+      totals: {
+        totalIncome: bundle.totals.income,
+        totalExpense: bundle.totals.expenses,
+        balance: bundle.totals.balance,
+        profit: bundle.totals.profit,
+        budgetRemaining: bundle.totals.budgetRemaining,
+        milestonesTotal: bundle.totals.tasksTotal,
+        milestonesDone: bundle.totals.tasksDone,
+      },
       byCategory: byCategory.results || [],
-      transactions: transactions.results || [],
-      milestones: milestones.results || [],
+      transactions: bundle.transactions.map((t) => ({
+        id: t.id, kind: t.kind, amount: t.amount, category: t.category,
+        description: t.description, receipt_url: t.receiptUrl,
+        created_at: t.createdAt, recorded_by_name: t.recordedBy,
+      })),
+      milestones: bundle.tasks,
+      team: bundle.team,
+      contracts: bundle.contracts,
+      recordedPayments: bundle.recordedPayments,
+      attachments: bundle.attachments,
     });
-  } catch (e) {
-    return json({ ok: false, message: "Could not build report.", error: String(e) }, 500);
+  } catch {
+    return json({ ok: false, message: "Could not build report." }, 500);
   }
 }

@@ -134,6 +134,12 @@ export async function guestHandle(method, rawPath, body = {}) {
   // contracts stay locked with an honest create-account prompt,
   // before any guest book is even opened.
   if (path.startsWith("/api/contracts")) throw guestLimited();
+  // Project share links need an account: guest records live only on
+  // this phone and nothing guest is sent to the server. Guest export
+  // is generated on the phone, so the server export and public share
+  // paths are refused locally too, with the same honest prompt.
+  if (path === "/api/projects/share" || path === "/api/projects/export" ||
+      path.startsWith("/api/projects/public/")) throw guestLimited();
   const book = (await loadGuestBook()) || (await startGuest());
   const done = async (data) => { await save(book); return { ok: true, ...data }; };
   const read = (data) => ({ ok: true, ...data });
@@ -391,7 +397,11 @@ export async function guestHandle(method, rawPath, body = {}) {
     const amt = money(body.amount);
     if (!(amt > 0)) throw err("Amount must be greater than zero.");
     const t = { id: nextId(book, "ptx"), project_id: body.projectId, kind: body.kind || "expense",
-      amount: amt, note: body.note || body.description || null, incurred_on: body.incurredOn || today(), created_at: nowISO() };
+      amount: amt, category: String(body.category || "").slice(0, 100),
+      description: String(body.description || body.note || "").slice(0, 500),
+      note: body.note || body.description || null, receipt_url: null,
+      recorded_by_name: "Guest",
+      incurred_on: body.incurredOn || today(), created_at: nowISO() };
     book.projectTx.push(t);
     return done({ id: t.id });
   }
@@ -404,6 +414,7 @@ export async function guestHandle(method, rawPath, body = {}) {
   }
   if (path === "/api/projects/milestones" && method === "POST") {
     const m = { id: nextId(book, "ms"), project_id: body.projectId, title: String(body.title || "").trim(),
+      description: String(body.description || "").slice(0, 1000),
       status: "pending", due_date: body.dueDate || null, created_at: nowISO() };
     book.milestones.push(m);
     return done({ id: m.id });
@@ -413,20 +424,45 @@ export async function guestHandle(method, rawPath, body = {}) {
     if (m) m.status = body.status || m.status;
     return done({});
   }
+  if (path === "/api/projects/report") {
+    const p = book.projects.find((x) => String(x.id) === q.get("projectId"));
+    if (!p) throw err("Project not found.", 404);
+    const tx = book.projectTx.filter((t) => String(t.project_id) === String(p.id));
+    const byCat = {};
+    for (const t of tx) {
+      const key = t.kind + "|" + (t.category || "");
+      byCat[key] = byCat[key] || { kind: t.kind, category: t.category || "", count: 0, total: 0 };
+      byCat[key].count += 1;
+      byCat[key].total = money(byCat[key].total + t.amount);
+    }
+    const totals = projectTotals(book, p.id);
+    return read({
+      generatedAt: new Date().toISOString(),
+      businessName: book.business.name,
+      currency: book.business.currency || "NGN",
+      generatedBy: "Guest",
+      project: p,
+      totals,
+      byCategory: Object.values(byCat),
+      transactions: tx.map((t) => ({
+        ...t, description: t.description || t.note || "",
+        category: t.category || "", recorded_by_name: t.recorded_by_name || "Guest",
+      })),
+      milestones: book.milestones.filter((m) => String(m.project_id) === String(p.id)),
+      team: [], contracts: [], recordedPayments: [],
+      attachments: { supported: false, receiptLinks: [] },
+    });
+  }
   const projMatch = path.match(/^\/api\/projects\/([^/]+)$/);
   if (projMatch && method === "GET") {
     const p = book.projects.find((x) => String(x.id) === projMatch[1]);
     if (!p) throw err("Project not found.", 404);
-    return read({ project: { ...p, totals: projectTotals(book, p.id) } });
+    return read({ project: p, totals: projectTotals(book, p.id) });
   }
   if (projMatch && method === "PATCH") {
     const p = book.projects.find((x) => String(x.id) === projMatch[1]);
     if (p && body.status) p.status = body.status;
     return done({});
-  }
-  if (path === "/api/projects/report") {
-    const p = book.projects.find((x) => String(x.id) === q.get("projectId"));
-    return read({ report: p ? { ...p, totals: projectTotals(book, p.id) } : null });
   }
 
   if (path === "/api/backup") return read({ backups: [], guest: true });
@@ -449,7 +485,14 @@ function projectTotals(book, projectId) {
   const tx = book.projectTx.filter((t) => String(t.project_id) === String(projectId));
   const income = money(tx.filter((t) => t.kind === "income").reduce((a, t) => a + t.amount, 0));
   const expense = money(tx.filter((t) => t.kind !== "income").reduce((a, t) => a + t.amount, 0));
-  return { income, expense, expenses: expense, balance: money(income - expense), profit: money(income - expense) };
+  const ms = book.milestones.filter((m) => String(m.project_id) === String(projectId));
+  return {
+    income, expense, expenses: expense,
+    totalIncome: income, totalExpense: expense,
+    balance: money(income - expense), profit: money(income - expense),
+    milestonesTotal: ms.length,
+    milestonesDone: ms.filter((m) => m.status === "done").length,
+  };
 }
 
 // Migration: upload the whole guest book once. The server recomputes

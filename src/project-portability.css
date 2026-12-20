@@ -1,0 +1,103 @@
+/* Project portability: share and export panel plus the public
+   read-only project page. Phone first, Android and iPhone parity,
+   44px targets, dvh and svh, safe areas, no hover-only actions,
+   readable in dark and light. */
+.project-share-panel { margin-top: 14px; }
+.project-share-panel h2 { margin-top: 0; }
+.project-share-actions {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0;
+}
+.project-share-actions .btn, .project-share-actions a.btn { min-height: 44px; }
+.project-share-note { color: var(--muted); font-size: 14.5px; margin: 8px 0; }
+.project-share-created {
+  background: var(--brand-soft); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 14px 16px; margin: 12px 0;
+  overflow-wrap: anywhere; font-size: 14.5px;
+}
+.project-share-created p { margin: 0 0 8px; }
+.project-share-link-row {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  justify-content: space-between; border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.project-share-link-row .meta { color: var(--muted); font-size: 13.5px; }
+.project-share-link-row .btn { min-height: 44px; }
+.project-share-days { max-width: 240px; }
+.project-share-days select { min-height: 44px; }
+
+.project-public {
+  min-height: 100dvh; min-height: 100svh; max-width: 880px; margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top)) 16px
+    calc(96px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+.project-public .btn, .project-public a.btn { min-height: 44px; }
+.project-public-head { margin-bottom: 16px; }
+.project-public-head h1 {
+  margin: 6px 0 4px; font-size: clamp(26px, 6vw, 38px);
+  letter-spacing: -0.5px; overflow-wrap: anywhere;
+}
+.project-public-kicker {
+  color: var(--brand-dark); font-weight: 700; font-size: 13px;
+  text-transform: uppercase; letter-spacing: 0.08em; margin: 0;
+}
+.project-public-sub { color: var(--muted); margin: 4px 0; overflow-wrap: anywhere; }
+.project-public-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px; margin: 16px 0;
+}
+.project-public-stat {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+}
+.project-public-stat span {
+  display: block; color: var(--muted); font-size: 13px; margin-bottom: 4px;
+}
+.project-public-stat strong { font-size: 20px; overflow-wrap: anywhere; }
+.project-public-progress {
+  height: 10px; border-radius: 5px; background: var(--line);
+  overflow: hidden; margin: 8px 0 4px;
+}
+.project-public-progress > div {
+  height: 100%; background: var(--brand); border-radius: 5px;
+  transition: width 0.4s ease;
+}
+.project-public-section {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 18px; margin: 14px 0;
+  box-shadow: var(--shadow);
+}
+.project-public-section h2 { margin: 0 0 12px; font-size: 19px; }
+.project-public-task {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 0; border-top: 1px solid var(--line);
+}
+.project-public-task:first-of-type { border-top: 0; }
+.project-public-task .tick {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--brand-soft); color: var(--brand-dark);
+  font-weight: 800; font-size: 14px;
+}
+.project-public-task .tick.pending {
+  background: var(--gold-soft); color: var(--gold);
+}
+.project-public-task p { margin: 2px 0; color: var(--muted); font-size: 14px; }
+.project-public-table-wrap { overflow-x: auto; }
+.project-public table.data { min-width: 520px; }
+.project-public-actions {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0;
+}
+.project-public-foot { color: var(--muted); font-size: 13.5px; margin-top: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .project-public-progress > div { transition: none; }
+}
+@media print {
+  .project-public-actions, .project-public .no-print { display: none !important; }
+  .project-public { max-width: none; padding: 0; }
+  .project-public-section, .project-public-stat {
+    box-shadow: none; break-inside: avoid;
+  }
+  body { background: #ffffff; }
+}
