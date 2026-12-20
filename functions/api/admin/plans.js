@@ -1,6 +1,6 @@
 // /api/admin/plans — platform admin only. View and set subscription fees.
-import { json, getAuthContext, requireAuth, toSqliteDate } from "../_utils";
-import { requirePlatformAdmin } from "./overview";
+import { json, getAuthContext, toSqliteDate } from "../_utils";
+import { requirePlatformAdmin, adminError, auditAdmin, rateLimitAdminWrite } from "./overview";
 
 const VALID = [
   ["starter", "monthly"],
@@ -12,8 +12,6 @@ const VALID = [
 export async function onRequestGet(context) {
   try {
     const auth = await getAuthContext(context);
-    const denied = requireAuth(auth);
-    if (denied) return denied;
     const adminDenied = await requirePlatformAdmin(context, auth);
     if (adminDenied) return adminDenied;
 
@@ -23,18 +21,18 @@ export async function onRequestGet(context) {
     ).all();
     return json({ ok: true, plans: rows.results || [] });
   } catch (error) {
-    return json({ ok: false, message: "Could not load plans.", error: String(error) }, 500);
+    return adminError(context, "Could not load plans.", 500);
   }
 }
 
 export async function onRequestPost(context) {
   try {
     const auth = await getAuthContext(context);
-    const denied = requireAuth(auth);
-    if (denied) return denied;
     const adminDenied = await requirePlatformAdmin(context, auth);
     if (adminDenied) return adminDenied;
 
+    const limited = await rateLimitAdminWrite(context, auth);
+    if (limited) return limited;
     const body = await context.request.json().catch(() => ({}));
     const tier = String(body.tier || "").toLowerCase();
     const cycle = String(body.cycle || "").toLowerCase();
@@ -53,8 +51,9 @@ export async function onRequestPost(context) {
        WHERE tier = ? AND billing_cycle = ?`
     ).bind(amount_kobo, toSqliteDate(), tier, cycle).run();
 
+    await auditAdmin(context, auth, "plan.price.update", "subscription_plan", null, { tier, cycle, amount_kobo });
     return json({ ok: true, message: `Price updated: ${tier} ${cycle} is now NGN ${amountNgn.toLocaleString()}.` });
   } catch (error) {
-    return json({ ok: false, message: "Could not update the price.", error: String(error) }, 500);
+    return adminError(context, "Could not update the price.", 500);
   }
 }

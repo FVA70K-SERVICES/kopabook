@@ -1,15 +1,13 @@
 // /api/admin/promo: platform admin only. View and manage the
 // Pro free for one month promotion: toggle it on or off, list claims,
 // and revoke a claim.
-import { json, getAuthContext, requireAuth, audit, toSqliteDate } from "../_utils.js";
-import { requirePlatformAdmin } from "./overview.js";
+import { json, getAuthContext, toSqliteDate } from "../_utils.js";
+import { requirePlatformAdmin, adminError, auditAdmin, rateLimitAdminWrite } from "./overview.js";
 import { PROMO_SLUG, ensurePromoTables, getPromoDef } from "../_promo.js";
 
 export async function onRequestGet(context) {
   try {
     const auth = await getAuthContext(context);
-    const denied = requireAuth(auth);
-    if (denied) return denied;
     const adminDenied = await requirePlatformAdmin(context, auth);
     if (adminDenied) return adminDenied;
 
@@ -57,21 +55,21 @@ export async function onRequestGet(context) {
       claims: claimsRes.results || [],
     });
   } catch (error) {
-    return json({ ok: false, message: "Could not load the promotion.", error: String(error) }, 500);
+    return adminError(context, "Could not load the promotion.", 500);
   }
 }
 
 export async function onRequestPost(context) {
   try {
     const auth = await getAuthContext(context);
-    const denied = requireAuth(auth);
-    if (denied) return denied;
     const adminDenied = await requirePlatformAdmin(context, auth);
     if (adminDenied) return adminDenied;
 
     const db = context.env.KOPABOOK_DB;
     await ensurePromoTables(db);
 
+    const limited = await rateLimitAdminWrite(context, auth);
+    if (limited) return limited;
     const body = await context.request.json().catch(() => ({}));
     const action = String(body.action || "");
 
@@ -83,7 +81,7 @@ export async function onRequestPost(context) {
       await db.prepare(
         `UPDATE promos SET is_active = ?, updated_at = ? WHERE slug = ?`
       ).bind(isActive, toSqliteDate(), PROMO_SLUG).run();
-      await audit(context, auth, "promo.toggle", "promo", PROMO_SLUG, {
+      await auditAdmin(context, auth, "promo.toggle", "promo", PROMO_SLUG, {
         promo: PROMO_SLUG,
         is_active: isActive,
       });
@@ -106,7 +104,7 @@ export async function onRequestPost(context) {
       if (!changed) {
         return json({ ok: false, message: "Claim not found or not active." }, 404);
       }
-      await audit(context, auth, "promo.revoke", "promo_claim", claimId, {
+      await auditAdmin(context, auth, "promo.revoke", "promo_claim", claimId, {
         promo: PROMO_SLUG,
         claim_id: claimId,
       });
@@ -115,6 +113,6 @@ export async function onRequestPost(context) {
 
     return json({ ok: false, message: "Unknown action." }, 400);
   } catch (error) {
-    return json({ ok: false, message: "Could not update the promotion.", error: String(error) }, 500);
+    return adminError(context, "Could not update the promotion.", 500);
   }
 }

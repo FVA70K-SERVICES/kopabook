@@ -47,6 +47,8 @@ async function doRequest(path, fetchOptions, _timeoutMs) {
       if (data.upgradeRequired) err.upgradeRequired = true;
       if (typeof data.retryAfterSeconds === "number") err.retryAfterSeconds = data.retryAfterSeconds;
       err.status = res.status;
+      if (data.trace) err.trace = data.trace;
+      err.path = data.path || String(path).split("?")[0];
       throw err;
     }
     return data;

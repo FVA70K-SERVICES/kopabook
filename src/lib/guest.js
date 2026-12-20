@@ -98,7 +98,7 @@ export function pendingMigration() {
 export function guestSession(book) {
   return {
     ok: true, guest: true,
-    user: { id: "guest", fullName: "Guest", email: "", phone: "", role: "owner", isPlatformAdmin: false },
+    user: { id: "guest", fullName: "Guest", email: "", phone: "", role: "owner" },
     business: { ...book.business },
     perms: {
       can_view_profit: true, can_discount: true, can_manage_expenses: true,

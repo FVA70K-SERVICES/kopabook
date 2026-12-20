@@ -671,3 +671,59 @@ body.kb-in-app #fva-chat-window {
 .chat-examples span{min-height:32px;display:inline-flex;align-items:center}
 .chat-lock-card,.chat-offline,.chat-confirm-note{padding:22px}
 .chat-confirm-note .btn{min-height:44px}
+/* ---------- Platform admin (hidden route) ----------
+   The admin page renders WITHOUT the account Layout, so it carries its
+   own shell. Plain colours, no animation: internal tooling stays clean,
+   and reduced motion needs nothing switched off. Tabs and buttons are
+   44px targets; tables scroll sideways inside their cards so 320px
+   never overflows; dvh + safe-area insets keep the bar clear of the
+   phone notch and home indicator on Android and iPhone. */
+.kb-padmin { min-height: 100dvh; min-height: 100svh; background: var(--bg); color: var(--ink); padding-bottom: env(safe-area-inset-bottom, 0); }
+.kb-padmin-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: calc(12px + env(safe-area-inset-top, 0)) 16px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.kb-padmin-top a { color: var(--ink); font-weight: 600; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; }
+.kb-padmin-top strong { font-size: 17px; flex: 1; white-space: nowrap; }
+.kb-padmin-main { max-width: 1100px; margin: 0 auto; padding: 16px; padding-left: max(16px, env(safe-area-inset-left, 0)); padding-right: max(16px, env(safe-area-inset-right, 0)); }
+.kb-padmin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.kb-padmin-tab { min-height: 44px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 600; cursor: pointer; }
+.kb-padmin-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.kb-padmin-tab-active { background: #166534; border-color: #166534; color: #fff; }
+.kb-padmin-kv { list-style: none; padding: 0; margin: 0 0 12px; }
+.kb-padmin-kv li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.kb-padmin-kv li span { color: var(--muted); }
+.kb-padmin-kv li strong { text-align: right; overflow-wrap: anywhere; }
+.kb-padmin-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 12px; }
+.kb-padmin-filters .btn { min-height: 44px; }
+.kb-padmin-case-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 12px 0; }
+.kb-padmin-case-row .btn { min-height: 44px; }
+.kb-padmin-thread { list-style: none; padding: 0; margin: 0 0 12px; }
+.kb-padmin-thread li { padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.kb-padmin-msg-agent { border-left: 3px solid var(--brand); padding-left: 10px; }
+.kb-padmin-row-active { background: var(--brand-soft); }
+.kb-padmin-detail { margin-top: 18px; }
+.kb-padmin-detail h4 { margin: 18px 0 8px; }
+.kb-padmin-settings { display: grid; gap: 16px; max-width: 520px; }
+.kb-padmin-settings select { min-height: 44px; }
+.kb-padmin-check { display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: 44px; }
+.kb-padmin-check input { width: 24px; height: 24px; flex-shrink: 0; }
+.kb-padmin-support textarea { width: 100%; box-sizing: border-box; }
+.kb-padmin-case textarea { width: 100%; box-sizing: border-box; }
+@media (max-width: 380px) {
+  .kb-padmin-main { padding: 12px; }
+  .kb-padmin-tab { padding: 10px 12px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-padmin-tab { transition: none !important; animation: none !important; }
+}
+
+/* Platform admin additions 2026-12-19: toasts, banner, premium shell */
+.kb-padmin .metric-card{border:1px solid var(--line);border-radius:14px}
+.kb-padmin .btn{min-height:44px}
+.kb-padmin input,.kb-padmin select,.kb-padmin textarea{min-height:44px;font-size:16px}
+.kb-admin-toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0));z-index:60;max-width:640px;margin:0 auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:4px solid #b91c1c;border-radius:12px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.kb-admin-toast small{display:block;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.kb-admin-toast-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.kb-announce{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);background:var(--brand-soft);color:var(--ink);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.kb-announce button{min-width:44px;min-height:44px}
+@media (prefers-reduced-motion: reduce){.kb-admin-toast{transition:none!important;animation:none!important}}
+/* Admin is a separate surface: no chat widget over it. */
+body:has(.kb-padmin) #fva-chat-btn, body:has(.kb-padmin) #fva-chat-window, body:has(.kb-padmin) #fva-chat-invite { display: none !important; }

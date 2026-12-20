@@ -1,13 +1,11 @@
 // /api/admin/api-keys — platform admin only. Full control over every
 // developer API key on the platform: list all, revoke any.
-import { json, getAuthContext, requireAuth } from "../_utils.js";
-import { requirePlatformAdmin } from "./overview.js";
+import { json, getAuthContext } from "../_utils.js";
+import { requirePlatformAdmin, adminError, auditAdmin, rateLimitAdminWrite } from "./overview.js";
 
 export async function onRequestGet(context) {
   try {
     const auth = await getAuthContext(context);
-    const denied = requireAuth(auth);
-    if (denied) return denied;
     const adminDenied = await requirePlatformAdmin(context, auth);
     if (adminDenied) return adminDenied;
 
@@ -29,20 +27,22 @@ export async function onRequestGet(context) {
 
     return json({ ok: true, keys: rows.results || [], activeCount: Number(total?.c || 0) });
   } catch (e) {
-    return json({ ok: false, message: "Could not load API keys." }, 500);
+    return adminError(context, "Could not load API keys.", 500);
   }
 }
 
 export async function onRequestDelete(context) {
   try {
     const auth = await getAuthContext(context);
-    const denied = requireAuth(auth);
-    if (denied) return denied;
     const adminDenied = await requirePlatformAdmin(context, auth);
     if (adminDenied) return adminDenied;
 
+    const limited = await rateLimitAdminWrite(context, auth);
+    if (limited) return limited;
     const url = new URL(context.request.url);
     const id = Number(url.searchParams.get("id")) || 0;
+    const reason = String(url.searchParams.get("reason") || "").trim();
+    if (reason.length < 3) return adminError(context, "A reason is required for this action.", 400);
     const db = context.env.KOPABOOK_DB;
     const row = await db.prepare(`SELECT id FROM api_keys WHERE id = ?`).bind(id).first();
     if (!row) return json({ ok: false, message: "Key not found." }, 404);
@@ -50,8 +50,9 @@ export async function onRequestDelete(context) {
     await db.prepare(
       `UPDATE api_keys SET status = 'revoked', revoked_at = datetime('now') WHERE id = ?`
     ).bind(id).run();
+    await auditAdmin(context, auth, "api_key.revoke", "api_key", id, { reason });
     return json({ ok: true });
   } catch (e) {
-    return json({ ok: false, message: "Could not revoke the key." }, 500);
+    return adminError(context, "Could not revoke the key.", 500);
   }
 }

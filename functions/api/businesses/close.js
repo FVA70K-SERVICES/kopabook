@@ -21,6 +21,17 @@ export async function onRequestPost(context) {
       return json({ ok: false, message: "Only the business owner can close it." }, 403);
     }
 
+    // A platform-suspended business cannot be closed by its owner: closing
+    // would flip it to 'closed', which the owner could then reopen
+    // themselves, defeating the suspension. Only the platform admin
+    // restores a suspended business (see /api/admin/businesses).
+    const biz = await db.prepare(
+      `SELECT status FROM businesses WHERE id = ? LIMIT 1`
+    ).bind(businessId).first();
+    if (biz && biz.status === "suspended") {
+      return json({ ok: false, message: "This business is suspended by the platform admin. Only the platform admin can restore it." }, 403);
+    }
+
     await db.prepare(`UPDATE businesses SET status = 'closed' WHERE id = ?`).bind(businessId).run();
 
     // Move the session to another active business, if one exists.

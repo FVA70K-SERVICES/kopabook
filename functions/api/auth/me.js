@@ -5,7 +5,10 @@ import { json, getAuthContext, requireAuth, audit } from "../_utils";
 export async function onRequestGet(context) {
   const auth = await getAuthContext(context);
   if (!auth) return json({ ok: false, message: "Not signed in." }, 401);
-  return json({ ok: true, user: auth.user, business: auth.business, perms: auth.perms });
+  // Admin flags never leave the server: no isPlatformAdmin or platform
+  // role in any client-visible session or profile response.
+  const { isPlatformAdmin, platformRole, ...user } = auth.user;
+  return json({ ok: true, user, business: auth.business, perms: auth.perms });
 }
 
 export async function onRequestPatch(context) {

@@ -8,8 +8,8 @@
 //
 // Table: manual_payments (migrations/0043_recurring_billing.sql, owned by the
 // billing-overhaul worker). The row id IS the reference number (TEXT).
-import { json, getAuthContext, requireAuth, toSqliteDate } from "../../_utils";
-import { requirePlatformAdmin } from "../overview";
+import { json, getAuthContext, toSqliteDate } from "../../_utils";
+import { requirePlatformAdmin, adminError, auditAdmin, rateLimitAdminWrite } from "../overview";
 // The billing worker placed activateSubscription in paystack/verify.js (not
 // billing.js) so verify + webhook share one activation path. Namespace import
 // keeps this route safe if the export ever moves again; the local fallback
@@ -69,6 +69,8 @@ async function handleReview(context, auth) {
   // The row id is the KB-XXXXXX reference number (TEXT).
   const id = String(body.id || "").trim();
   const decision = String(body.decision || "").toLowerCase();
+  const reason = String(body.reason || "").trim();
+  if (reason.length < 3) return adminError(context, "A reason is required for this action.", 400);
   if (!id || (decision !== "approved" && decision !== "rejected")) {
     return json(
       { ok: false, message: "Send a valid payment id and decision (approved or rejected)." },
@@ -103,6 +105,8 @@ async function handleReview(context, auth) {
     .bind(decision === "approved" ? "approved" : "rejected", reviewedAt, String(auth.user.id), id)
     .run();
 
+  await auditAdmin(context, auth, "manual_payment." + decision, "manual_payment", null,
+    { reference: id, user_id: row.user_id, tier: row.tier, reason });
   return json({
     ok: true,
     message:
@@ -115,36 +119,28 @@ async function handleReview(context, auth) {
 export async function onRequestGet(context) {
   try {
     const auth = await getAuthContext(context);
-    const denied = requireAuth(auth);
-    if (denied) return denied;
-    const adminDenied = await requirePlatformAdmin(context, auth);
+    const adminDenied = await requirePlatformAdmin(context, auth, ["founder", "operations"]);
     if (adminDenied) return adminDenied;
     if (context.params && context.params.action) {
       return json({ ok: false, message: "Not found." }, 404);
     }
     return await handleList(context);
   } catch (error) {
-    return json(
-      { ok: false, message: "Could not load manual payments.", error: String(error) },
-      500
-    );
+    return adminError(context, "Could not load manual payments.", 500);
   }
 }
 
 export async function onRequestPost(context) {
   try {
     const auth = await getAuthContext(context);
-    const denied = requireAuth(auth);
-    if (denied) return denied;
-    const adminDenied = await requirePlatformAdmin(context, auth);
+    const adminDenied = await requirePlatformAdmin(context, auth, ["founder", "operations"]);
     if (adminDenied) return adminDenied;
+    const limited = await rateLimitAdminWrite(context, auth);
+    if (limited) return limited;
     const action = context.params && context.params.action;
     if (action === "review") return await handleReview(context, auth);
     return json({ ok: false, message: "Not found." }, 404);
   } catch (error) {
-    return json(
-      { ok: false, message: "Could not review the payment.", error: String(error) },
-      500
-    );
+    return adminError(context, "Could not review the payment.", 500);
   }
 }

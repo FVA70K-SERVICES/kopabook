@@ -16,7 +16,6 @@ export default function ChatPage({ side, session }) {
     window.addEventListener("online", on); window.addEventListener("offline", off);
     return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); };
   }, []);
-  const isPlatformOwner = !!(session && session.user && session.user.isPlatformAdmin);
   const active = side === "ai" ? "ai" : side === "support" ? "support" : null;
   // The chat panel itself lives in the FVAChat widget (owned by round 5).
   // This page only tracks whether it has opened yet, so the support side
@@ -165,11 +164,9 @@ export default function ChatPage({ side, session }) {
           <div className="icon">💬</div>
           <h3>Kopa Support</h3>
           <p>
-            {isPlatformOwner
-              ? "Your receiving inbox for support cases from business owners. Read and reply to cases here. These are the same cases the Chat Center shows, newest and needing attention first."
-              : "Chat with the FVA70K team about KopaBook itself: pricing, features and problems. Quick platform answers first, then a real person, by hand, when you need one. Kopa Support cannot see or change your shop records. Support conversations are kept as a record for both sides, and you can read them back any time under Past support chats."}
+            Chat with the FVA70K team about KopaBook itself: pricing, features and problems. Quick platform answers first, then a real person, by hand, when you need one. Kopa Support cannot see or change your shop records. Support conversations are kept as a record for both sides, and you can read them back any time under Past support chats.
           </p>
-          <span className="btn btn-secondary btn-sm" style={{ marginTop: 14 }}>{isPlatformOwner ? "Open support inbox" : "Open Kopa Support"}</span>
+          <span className="btn btn-secondary btn-sm" style={{ marginTop: 14 }}>Open Kopa Support</span>
         </a>
 
       </div>
@@ -205,9 +202,7 @@ export default function ChatPage({ side, session }) {
           <p className="hint">
             {active === "ai"
               ? "You are on the Ask Kopa AI side. It works with your shop records only."
-              : isPlatformOwner
-                ? "You are on the Kopa Support side. As platform owner you see the support inbox: cases from business owners, newest and needing attention first."
-                : "You are on the Kopa Support side. A person from the FVA70K team can join this same chat when you need one."}
+              : "You are on the Kopa Support side. A person from the FVA70K team can join this same chat when you need one."}
           </p>
           {!chatReady && (
             <p className="hint" aria-live="polite">

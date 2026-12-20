@@ -29,8 +29,18 @@ async function authorize(context) {
   }
   try {
     const auth = await getAuthContext(context);
-    if (auth && auth.user && auth.user.isPlatformAdmin) {
-      return { ok: true, actor: { type: 'team', name: auth.user.fullName || auth.user.email || 'FVA70K team', id: String(auth.user.id) } };
+    if (auth && auth.user) {
+      // Team role from the database only: founder and support run the
+      // inbox. Before migration 0068 the legacy flag maps to founder.
+      let role = null;
+      try {
+        const row = await env.KOPABOOK_DB.prepare(
+          'SELECT platform_role FROM users WHERE id = ? LIMIT 1').bind(auth.user.id).first();
+        role = row && row.platform_role;
+      } catch (e) { role = auth.user.isPlatformAdmin ? 'founder' : null; }
+      if (role === 'founder' || role === 'support') {
+        return { ok: true, actor: { type: 'team', name: auth.user.fullName || auth.user.email || 'FVA70K team', id: String(auth.user.id), role } };
+      }
     }
   } catch (e) { /* fall through to 401 */ }
   return { ok: false };

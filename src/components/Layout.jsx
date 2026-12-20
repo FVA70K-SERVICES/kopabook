@@ -8,6 +8,7 @@ import ThemeToggle from "./ThemeToggle.jsx";
 import UsageMeter, { UpgradeNudge } from "./UsageMeter.jsx";
 import Logo from "./Logo.jsx";
 import { GuestBanner } from "./GuestMode.jsx";
+import AnnouncementBanner from "./AnnouncementBanner.jsx";
 
 const ALL_LINKS = [
   { to: "/app/dashboard", label: "Dashboard", icon: "📊" },
@@ -185,16 +186,7 @@ export default function Layout({ session, children }) {
             </a>
           </div>
         </nav>
-        {session.user?.isPlatformAdmin && (
-          <nav className="snav">
-            <div className="nav-group">
-              <div className="nav-group-label">Platform</div>
-              <a href="/app/admin" className={navCls("/app/admin")} title="Admin">
-                <span className="nico">👑</span><span className="lbl">Admin</span>
-              </a>
-            </div>
-          </nav>
-        )}
+        {/* No admin entry in user accounts. Admin is a separate hidden team surface. */}
         <div className="user">
           <div className="uinfo">
             <div>{displayName}</div>
@@ -292,6 +284,7 @@ export default function Layout({ session, children }) {
           />
         )}
         {session.guest && <GuestBanner />}
+        {!session.guest && <AnnouncementBanner />}
         {children}
       </div>
 

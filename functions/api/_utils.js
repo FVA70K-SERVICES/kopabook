@@ -277,8 +277,13 @@ export async function getAuthContext(context) {
     membership = await context.env.KOPABOOK_DB.prepare(
       `SELECT ${memberCols} ${memberFrom} AND business_members.business_id = ? LIMIT 1`
     ).bind(user.id, sessionRow.session_business_id).first();
-    // A closed business is never the active one; fall through to an active business.
-    if (membership && membership.status === "closed") membership = null;
+    // A closed or platform-suspended business is never the active one;
+    // fall through to an active business. Suspension is set by the platform
+    // admin (/api/admin/businesses); switching into a suspended business is
+    // already refused in businesses/switch.js, and this closes the
+    // pinned-session path too, so a suspended business's owner and staff
+    // cannot trade in it until the admin restores it.
+    if (membership && (membership.status === "closed" || membership.status === "suspended")) membership = null;
     // A suspended staff member loses access immediately.
     if (membership && Number(membership.suspended || 0) === 1) membership = null;
   }
@@ -378,7 +383,7 @@ export async function audit(context, auth, actionType, entityType, entityId, met
     )
       .bind(
         auth.user.id,
-        auth.business.id,
+        auth.business ? auth.business.id : null,
         actionType,
         entityType || null,
         entityId || null,

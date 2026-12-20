@@ -4,7 +4,8 @@
 //
 // Approval NEVER activates on trust: the transaction is checked on the public
 // blockchain first (right wallet, right token, right amount, confirmed).
-import { json, getAuthContext, requirePlatformAdmin } from "../_utils";
+import { json, getAuthContext } from "../_utils";
+import { requirePlatformAdmin, adminError, rateLimitAdminWrite } from "../admin/overview";
 import { activateSubscription } from "../billing/verify";
 import { verifyCryptoPayment, isValidTxHash, explorerUrl } from "./_verify";
 import { getUserCountry } from "../_pricing";
@@ -23,7 +24,7 @@ function audit(db, adminId, action, reference, extra) {
 export async function onRequestGet(context) {
   try {
     const auth = await getAuthContext(context);
-    const denied = requirePlatformAdmin(auth);
+    const denied = await requirePlatformAdmin(context, auth);
     if (denied) return denied;
 
     const db = context.env.KOPABOOK_DB;
@@ -44,16 +45,18 @@ export async function onRequestGet(context) {
     }));
     return json({ ok: true, payments: rows });
   } catch (error) {
-    return json({ ok: false, message: "Could not load payments.", error: String(error) }, 500);
+    return adminError(context, "Could not load payments.", 500);
   }
 }
 
 export async function onRequestPost(context) {
   try {
     const auth = await getAuthContext(context);
-    const denied = requirePlatformAdmin(auth);
+    const denied = await requirePlatformAdmin(context, auth);
     if (denied) return denied;
 
+    const limited = await rateLimitAdminWrite(context, auth);
+    if (limited) return limited;
     const body = await context.request.json().catch(() => ({}));
     const reference = String(body.reference || "").trim();
     const action = String(body.action || "").toLowerCase(); // approve or reject
@@ -89,7 +92,7 @@ export async function onRequestPost(context) {
         db.prepare(
           `UPDATE crypto_payments SET status = 'rejected', reject_reason = ? WHERE reference = ?`
         ).bind(reason, reference),
-        audit(db, auth.user.id, "crypto_payment.rejected", reference, { reason, tier: payment.tier }),
+        audit(db, auth.user.id, "crypto_payment.rejected", reference, { reason, tier: payment.tier, actor_role: auth.platformRole }),
       ]);
       return json({ ok: true, message: "Payment rejected and logged." });
     }
@@ -165,7 +168,7 @@ export async function onRequestPost(context) {
         billing_cycle: payment.billing_cycle,
         amount_usd_cents: payment.amount_usd_cents,
         tx_hash: txHash,
-        verification_detail: verification.detail || null,
+        verification_detail: verification.detail || null, actor_role: auth.platformRole,
       }),
     ]);
 
@@ -177,6 +180,6 @@ export async function onRequestPost(context) {
     if (String((error && error.message) || "").includes("UNIQUE")) {
       return json({ ok: false, message: "This transaction hash was already used for another payment." }, 409);
     }
-    return json({ ok: false, message: "Could not process payment.", error: String(error) }, 500);
+    return adminError(context, "Could not process payment.", 500);
   }
 }

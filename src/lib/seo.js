@@ -107,6 +107,13 @@ function upsertCanonical(href) {
 export function applyRouteSeo(path) {
   if (typeof document === "undefined") return;
   const meta = ROUTE_SEO[path];
+  let robots = document.querySelector('meta[name="robots"]');
+  if (isNonPublicPath(path)) {
+    if (!robots) { robots = document.createElement("meta"); robots.setAttribute("name", "robots"); document.head.appendChild(robots); }
+    robots.setAttribute("content", "noindex, nofollow");
+  } else if (robots) {
+    robots.remove();
+  }
   if (meta) {
     document.title = meta.title;
     upsertMetaDescription(meta.description);
