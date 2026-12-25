@@ -1,10 +1,10 @@
 // POST /api/receipts/sale/email — send one receipt by email.
 // Server route (professional): HTML + plain-text receipt via the existing
-// Zoho sendMail helper. One email per tap, no bulk. Per-business daily
+// Resend-primary sendMail helper (Zoho fallback). One email per tap, no bulk. Per-business daily
 // cap 100. When mail is not configured the endpoint returns 501 with the
 // helper's clear error and the UI falls back to a mailto: link.
 import { json, getAuthContext, requireAuth } from "../../_utils.js";
-import { sendMail, receiptEmail } from "../../_mail.js";
+import { sendMail, receiptEmail, mailConfigured } from "../../_mail.js";
 import {
   requireCanRecordSales, loadSaleForReceipt, checkDailyCap, recordSend,
   auditReceiptSend, formatMoney, round2, isEmailShape, dueDateISO,
@@ -32,9 +32,8 @@ export async function onRequestPost(context) {
 
     // Config gate first: when mail is not set up the UI falls back to
     // mailto, and an unconfigured send must not eat the daily cap.
-    if (!context.env.ZOHO_CLIENT_ID || !context.env.ZOHO_CLIENT_SECRET
-      || !context.env.ZOHO_REFRESH_TOKEN || !context.env.MAIL_FROM) {
-      return json({ ok: false, message: "Email is not configured yet (ZOHO_CLIENT_ID / ZOHO_CLIENT_SECRET / ZOHO_REFRESH_TOKEN / MAIL_FROM).", notConfigured: true }, 501);
+    if (!mailConfigured(context.env)) {
+      return json({ ok: false, message: "Email is not configured yet.", notConfigured: true }, 501);
     }
     const capDenied = await checkDailyCap(db, auth.business.id, "email");
     if (capDenied) return capDenied;
@@ -72,7 +71,7 @@ export async function onRequestPost(context) {
       if (/not configured/i.test(msg)) {
         return json({ ok: false, message: msg, notConfigured: true }, 501);
       }
-      return json({ ok: false, message: "Could not send the email. " + msg.slice(0, 200) }, 502);
+      return json({ ok: false, message: "Could not send the email. Try again." }, 502);
     }
 
     await recordSend(db, auth.business.id, "email", saleId);

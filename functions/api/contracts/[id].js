@@ -3,7 +3,7 @@
 // a recorded payment). No DELETE: contracts are cancelled, never
 // silently deleted. Owner scoped through the session business.
 import { audit, toSqliteDate } from "../_utils";
-import { sendMail, sha256Hex, randomToken } from "../_mail";
+import { sendMail, sha256Hex, randomToken, contractSignEmail } from "../_mail";
 import {
   json, contractContext, validateContractInput, validateLinks,
   insertEvent, shapeContract, validSignatureData, pdfResponse,
@@ -108,12 +108,10 @@ export async function onRequestPatch(context) {
           emailNote = "That email address does not look right. The signing link is ready to share another way.";
         } else {
           try {
-            await sendMail(context.env, {
-              to,
-              subject: `Please read and sign: ${contract.title}`,
-              text: `Hello ${contract.party_b_name},\n\n${contract.party_a_name} sent you a contract to read and sign. No KopaBook account is needed.\n\nOpen it here: ${shareUrl}\n\nThe link works for ${SHARE_LINK_DAYS} days. After signing you can download your own signed copy.\n\nKopaBook, the business book for Africa and the world.`,
-              html: `<p>Hello ${contract.party_b_name},</p><p>${contract.party_a_name} sent you a contract to read and sign. No KopaBook account is needed.</p><p><a href="${shareUrl}">Open and sign the contract</a></p><p>The link works for ${SHARE_LINK_DAYS} days. After signing you can download your own signed copy.</p>`,
-            });
+            await sendMail(context.env, { to, ...contractSignEmail({
+              title: contract.title, partyAName: contract.party_a_name,
+              partyBName: contract.party_b_name, shareUrl, days: SHARE_LINK_DAYS,
+            }) });
             emailSent = true;
           } catch (e) {
             emailNote = "Email could not be sent from KopaBook right now. Share the signing link by WhatsApp or copy it instead.";

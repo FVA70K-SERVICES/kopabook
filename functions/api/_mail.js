@@ -1,8 +1,17 @@
 // Shared mail + token helpers for the Cloudflare Workers runtime.
-// Sends via Zoho Mail (free tier) using OAuth2. Needs these Pages secrets:
+//
+// Primary provider: Resend. Pages Production secrets:
+//   RESEND_API_KEY (sending access, restricted to kopabook.com)
+//   KOPABOOK_MAIL_FROM (e.g. "KopaBook <no-reply@kopabook.com>")
+// Fallback provider: Zoho Mail OAuth2, used only when Resend
+// definitely rejected the send (400/401/403/404/422/429) so a
+// timeout or 5xx can never duplicate a reset or contract email:
 //   ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET, ZOHO_REFRESH_TOKEN,
-//   MAIL_FROM (e.g. "KopaBook <noreply@kopabook.com>"),
-//   ZOHO_DC (optional, default "com"; use "eu", "in", etc. if your Zoho account lives there).
+//   KOPABOOK_ZOHO_MAIL_FROM (falls back to legacy MAIL_FROM),
+//   ZOHO_DC (optional, default "com").
+// Legacy Zoho-only setup keeps working when Resend is absent.
+// Provider response bodies, codes, links and secrets are never
+// returned in errors or logged.
 export async function sha256Hex(s) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -14,153 +23,276 @@ export function randomToken(bytes = 32) {
   return [...a].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function zohoAccessToken(env) {
-  const dc = (env.ZOHO_DC || "com").replace(/^\./, "");
-  const res = await fetch(`https://accounts.zoho.${dc}/oauth/v2/token`, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "refresh_token",
-      client_id: env.ZOHO_CLIENT_ID,
-      client_secret: env.ZOHO_CLIENT_SECRET,
-      refresh_token: env.ZOHO_REFRESH_TOKEN,
-    }),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.access_token) {
-    throw new Error(`Zoho token refresh failed (${res.status}): ${JSON.stringify(data).slice(0, 200)}`);
+const TIMEOUT_MS = 8000;
+const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+
+function bareAddress(from) {
+  const m = String(from || "").match(/<([^>]+)>/);
+  return (m ? m[1] : String(from || "")).trim().toLowerCase();
+}
+function resendReady(env) {
+  const from = bareAddress(env.KOPABOOK_MAIL_FROM);
+  return Boolean(env.RESEND_API_KEY && EMAIL_RE.test(from)
+    && (from.endsWith("@kopabook.com") || from.endsWith(".kopabook.com")));
+}
+function zohoFrom(env) {
+  return env.KOPABOOK_ZOHO_MAIL_FROM || env.MAIL_FROM || "";
+}
+function zohoReady(env) {
+  return Boolean(env.ZOHO_CLIENT_ID && env.ZOHO_CLIENT_SECRET
+    && env.ZOHO_REFRESH_TOKEN && EMAIL_RE.test(bareAddress(zohoFrom(env))));
+}
+export function mailConfigured(env) {
+  return resendReady(env) || zohoReady(env);
+}
+
+class MailError extends Error {
+  constructor(status) {
+    super("Email could not be sent.");
+    this.status = status || 0;
   }
+}
+
+async function sendResend(env, { to, subject, html, text, replyTo }) {
+  let res;
+  try {
+    res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: env.KOPABOOK_MAIL_FROM,
+        to: [to],
+        subject,
+        ...(html ? { html } : {}),
+        ...(text ? { text } : {}),
+        ...(replyTo ? { reply_to: replyTo } : {}),
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    throw new MailError(0); // timeout/network: may have sent, never fall back
+  }
+  if (!res.ok) throw new MailError(res.status);
+  return { provider: "resend" };
+}
+
+async function zohoAccessToken(env) {
+  const dc = String(env.ZOHO_DC || "com").replace(/^\./, "").replace(/[^a-z]/g, "") || "com";
+  let res;
+  try {
+    res = await fetch(`https://accounts.zoho.${dc}/oauth/v2/token`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "refresh_token",
+        client_id: env.ZOHO_CLIENT_ID,
+        client_secret: env.ZOHO_CLIENT_SECRET,
+        refresh_token: env.ZOHO_REFRESH_TOKEN,
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch { throw new MailError(0); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) throw new MailError(res.status);
   return { token: data.access_token, dc };
 }
 
-async function zohoAccountId(env, token, dc) {
-  const res = await fetch(`https://mail.zoho.${dc}/api/accounts`, {
-    headers: { Authorization: `Zoho-oauthtoken ${token}` },
-  });
-  const data = await res.json().catch(() => ({}));
-  const accountId = data?.data?.[0]?.accountId;
-  if (!accountId) {
-    throw new Error(`Zoho account lookup failed (${res.status}): ${JSON.stringify(data).slice(0, 200)}`);
-  }
-  return accountId;
-}
-
-// Send one transactional email via Zoho Mail.
-export async function sendMail(env, { to, subject, html, text }) {
-  const from = env.MAIL_FROM;
-  if (!env.ZOHO_CLIENT_ID || !env.ZOHO_CLIENT_SECRET || !env.ZOHO_REFRESH_TOKEN || !from) {
-    throw new Error("Email is not configured yet (ZOHO_CLIENT_ID / ZOHO_CLIENT_SECRET / ZOHO_REFRESH_TOKEN / MAIL_FROM).");
-  }
+async function sendZoho(env, { to, subject, html, text }) {
   const { token, dc } = await zohoAccessToken(env);
-  const accountId = await zohoAccountId(env, token, dc);
-
-  // Extract the bare email from "Name <email>" if present.
-  const fromMatch = String(from).match(/<([^>]+)>/);
-  const fromAddress = fromMatch ? fromMatch[1] : String(from).trim();
-
-  const res = await fetch(`https://mail.zoho.${dc}/api/accounts/${accountId}/messages`, {
-    method: "POST",
-    headers: {
-      Authorization: `Zoho-oauthtoken ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      fromAddress,
-      toAddress: to,
-      subject,
-      content: html || text,
-      mailFormat: html ? "html" : "plaintext",
-    }),
-  });
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`Email send failed (${res.status}): ${body.slice(0, 200)}`);
-  }
-  return res.json().catch(() => ({}));
+  let acct;
+  try {
+    acct = await fetch(`https://mail.zoho.${dc}/api/accounts`, {
+      headers: { Authorization: `Zoho-oauthtoken ${token}` },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch { throw new MailError(0); }
+  const acctData = await acct.json().catch(() => ({}));
+  const accountId = acctData?.data?.[0]?.accountId;
+  if (!accountId) throw new MailError(acct.status);
+  let res;
+  try {
+    res = await fetch(`https://mail.zoho.${dc}/api/accounts/${accountId}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Zoho-oauthtoken ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        fromAddress: bareAddress(zohoFrom(env)),
+        toAddress: to,
+        subject,
+        content: html || text,
+        mailFormat: html ? "html" : "plaintext",
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch { throw new MailError(0); }
+  if (!res.ok) throw new MailError(res.status);
+  return { provider: "zoho" };
 }
 
-function escapeHtml(s) {
+// Send one transactional email. Resend primary; Zoho fallback only
+// after a definite Resend rejection, never after timeout/5xx.
+export async function sendMail(env, { to, subject, html, text, replyTo }) {
+  const recipient = String(to || "").trim();
+  const cleanSubject = String(subject || "").replace(/[\r\n]+/g, " ").trim().slice(0, 200);
+  if (!EMAIL_RE.test(recipient) || !cleanSubject || (!html && !text)) {
+    throw new Error("Email could not be sent.");
+  }
+  const msg = { to: recipient, subject: cleanSubject, html, text, replyTo };
+  if (resendReady(env)) {
+    try {
+      return await sendResend(env, msg);
+    } catch (e) {
+      const definite = [400, 401, 403, 404, 422, 429].includes(e.status);
+      if (!definite || !zohoReady(env)) throw new Error("Email could not be sent.");
+      return sendZoho(env, msg);
+    }
+  }
+  if (zohoReady(env)) return sendZoho(env, msg);
+  throw new Error("Email is not configured yet.");
+}
+
+// ---------- Premium templates (HTML + plain text) ----------
+
+export function escapeHtml(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   }[c]));
 }
+function safeUrl(u) {
+  try {
+    const url = new URL(String(u || ""));
+    return url.protocol === "https:" ? url.toString() : "https://kopabook.com";
+  } catch { return "https://kopabook.com"; }
+}
+
+// Email-client-safe shell: tables + inline CSS, no external assets,
+// readable with images off, 44px+ button, preheader for inbox lists.
+function shell({ preheader, heading, bodyHtml, cta }) {
+  const button = cta ? `
+        <tr><td align="center" style="padding:8px 32px 24px;">
+          <a href="${escapeHtml(safeUrl(cta.url))}" style="display:inline-block;background:#166534;color:#ffffff;font-size:16px;font-weight:700;line-height:1;text-decoration:none;padding:16px 36px;border-radius:12px;">${escapeHtml(cta.label)}</a>
+        </td></tr>` : "";
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(heading)}</title></head>
+<body style="margin:0;padding:0;background:#eef4ee;">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${escapeHtml(preheader || "")}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef4ee;padding:32px 12px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #dce6dc;border-radius:20px;overflow:hidden;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<tr><td style="background:#14532d;padding:26px 32px;">
+  <div style="color:#ffffff;font-size:24px;font-weight:800;letter-spacing:-.02em;">KopaBook</div>
+  <div style="color:#bbf7d0;font-size:13px;margin-top:4px;">The business book for Africa and the world</div>
+</td></tr>
+<tr><td style="padding:30px 32px 6px;">
+  <h1 style="margin:0 0 14px;color:#14532d;font-size:23px;line-height:1.25;">${escapeHtml(heading)}</h1>
+  ${bodyHtml}
+</td></tr>
+${button}
+<tr><td style="background:#f7faf7;border-top:1px solid #e5ece5;padding:18px 32px;">
+  <p style="margin:0;color:#6b7a6b;font-size:12px;line-height:1.7;">KopaBook records your sales, stock, debts, expenses, projects and contracts. It records payments, it does not take or process them.<br>
+  <a href="https://kopabook.com" style="color:#166534;font-weight:600;">kopabook.com</a> &middot; Need help? <a href="mailto:info@kopabook.com" style="color:#166534;">info@kopabook.com</a></p>
+</td></tr>
+</table>
+<p style="margin:16px 0 0;color:#8a978a;font-size:11px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">This is a system email from KopaBook. Please do not reply with passwords or codes.</p>
+</td></tr></table></body></html>`;
+}
+const p = (html) => `<p style="margin:0 0 16px;color:#334155;font-size:15px;line-height:1.65;">${html}</p>`;
+const note = (html) => `<p style="margin:0 0 16px;color:#64748b;font-size:13px;line-height:1.65;">${html}</p>`;
+const fallbackLink = (url) => note(`Button not working? Copy this link into your browser:<br><a href="${escapeHtml(safeUrl(url))}" style="color:#166534;word-break:break-all;">${escapeHtml(safeUrl(url))}</a>`);
+const textFooter = "\n\n- KopaBook\nThe business book for Africa and the world\nkopabook.com\nNeed help? info@kopabook.com";
 
 export function resetPasswordEmail({ resetUrl, businessName, userName }) {
-  const subject = `Reset your KopaBook password`;
-  const name = userName && String(userName).trim() ? String(userName).trim() : "there";
-  const cleanBiz = businessName && String(businessName).trim() ? String(businessName).trim() : "";
-  // Never print "your KopaBook account at KopaBook" when the business name is just the app name.
-  const showBiz = cleanBiz && cleanBiz.toLowerCase() !== "kopabook";
-  const bizText = showBiz ? ` for ${cleanBiz}` : "";
-  const bizHtml = showBiz ? ` for <strong>${escapeHtml(cleanBiz)}</strong>` : "";
-  const text =
-    `Hello ${name},\n\n` +
-    `Someone asked to reset the password for your KopaBook account${bizText}.\n\n` +
-    `Choose a new password here (works once, expires in 1 hour):\n${resetUrl}\n\n` +
-    `If you did not ask for this, just ignore this email. Your password will stay the same.\n\n` +
-    `- KopaBook\nkopabook.com`;
-  const html = `
-    <div style="font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f3f6f3; padding: 32px 16px;">
-      <div style="max-width: 480px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e5e7eb;">
-        <div style="padding: 24px 24px 8px; text-align: center; border-bottom: 3px solid #166534;">
-          <img src="https://kopabook.com/logo.png" alt="KopaBook" width="170" style="display: block; margin: 0 auto; max-width: 170px;" />
-        </div>
-        <div style="padding: 24px 28px 8px;">
-          <h2 style="color: #14532d; margin: 0 0 12px; font-size: 20px;">Reset your password</h2>
-          <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 12px;">Hello ${escapeHtml(name)},</p>
-          <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 20px;">Someone asked to reset the password for your KopaBook account${bizHtml}. Tap the button below to choose a new one.</p>
-          <p style="text-align: center; margin: 0 0 20px;"><a href="${resetUrl}" style="display: inline-block; background: #166534; color: #ffffff; padding: 14px 36px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 16px;">Reset password</a></p>
-          <p style="color: #6b7280; font-size: 13px; line-height: 1.6; margin: 0 0 10px;">This link works once and expires in 1 hour. If you did not ask for this, just ignore this email, your password will stay the same.</p>
-          <p style="color: #6b7280; font-size: 13px; line-height: 1.6; margin: 0 0 20px; word-break: break-all;">Button not working? Copy this link:<br><a href="${resetUrl}" style="color: #166534;">${resetUrl}</a></p>
-        </div>
-        <div style="background: #f9fafb; padding: 16px 28px; border-top: 1px solid #e5e7eb;">
-          <p style="color: #9ca3af; font-size: 12px; margin: 0; line-height: 1.6;">KopaBook, the free record book for your business.<br><a href="https://kopabook.com" style="color: #166534;">kopabook.com</a></p>
-        </div>
-      </div>
-    </div>`;
+  const subject = "Reset your KopaBook password";
+  const name = String(userName || "").trim() || "there";
+  const biz = String(businessName || "").trim();
+  const showBiz = biz && biz.toLowerCase() !== "kopabook";
+  const text = `Hello ${name},\n\nSomeone asked to reset the password for your KopaBook account${showBiz ? ` for ${biz}` : ""}.\n\nChoose a new password here (works once, expires in 1 hour):\n${safeUrl(resetUrl)}\n\nIf you did not ask for this, ignore this email. Your password will stay the same.${textFooter}`;
+  const html = shell({
+    preheader: "Choose a new KopaBook password. Link expires in 1 hour.",
+    heading: "Reset your password",
+    bodyHtml: p(`Hello ${escapeHtml(name)},`)
+      + p(`Someone asked to reset the password for your KopaBook account${showBiz ? ` for <strong>${escapeHtml(biz)}</strong>` : ""}. Tap the button to choose a new one.`)
+      + note("This link works once and expires in 1 hour. If you did not ask for this, ignore this email and your password will stay the same. KopaBook will never ask for your password by email.")
+      + fallbackLink(resetUrl),
+    cta: { label: "Reset password", url: resetUrl },
+  });
   return { subject, text, html };
 }
 
-// Fix 2.6: email verification message (template only — nothing calls
-// sendMail with it yet; the send step waits on the mail-provider
-// decision, exactly like the token plumbing in auth/register.js).
-// Same visual style as resetPasswordEmail.
 export function verifyEmailEmail({ verifyUrl, userName }) {
-  const subject = `Verify your KopaBook email`;
-  const name = userName && String(userName).trim() ? String(userName).trim() : "there";
-  const text =
-    `Hello ${name},\n\n` +
-    `Thanks for creating your KopaBook account. Please confirm this email address:\n${verifyUrl}\n\n` +
-    `This link works once and expires in 24 hours. If you did not create a KopaBook account, just ignore this email.\n\n` +
-    `- KopaBook\nkopabook.com`;
-  const html = `
-    <div style="font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f3f6f3; padding: 32px 16px;">
-      <div style="max-width: 480px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e5e7eb;">
-        <div style="padding: 24px 24px 8px; text-align: center; border-bottom: 3px solid #166534;">
-          <img src="https://kopabook.com/logo.png" alt="KopaBook" width="170" style="display: block; margin: 0 auto; max-width: 170px;" />
-        </div>
-        <div style="padding: 24px 28px 8px;">
-          <h2 style="color: #14532d; margin: 0 0 12px; font-size: 20px;">Verify your email</h2>
-          <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 12px;">Hello ${escapeHtml(name)},</p>
-          <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 20px;">Thanks for creating your KopaBook account. Tap the button below to confirm this email address.</p>
-          <p style="text-align: center; margin: 0 0 20px;"><a href="${verifyUrl}" style="display: inline-block; background: #166534; color: #ffffff; padding: 14px 36px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 16px;">Verify my email</a></p>
-          <p style="color: #6b7280; font-size: 13px; line-height: 1.6; margin: 0 0 10px;">This link works once and expires in 24 hours. If you did not create a KopaBook account, just ignore this email.</p>
-          <p style="color: #6b7280; font-size: 13px; line-height: 1.6; margin: 0 0 20px; word-break: break-all;">Button not working? Copy this link:<br><a href="${verifyUrl}" style="color: #166534;">${verifyUrl}</a></p>
-        </div>
-        <div style="background: #f9fafb; padding: 16px 28px; border-top: 1px solid #e5e7eb;">
-          <p style="color: #9ca3af; font-size: 12px; margin: 0; line-height: 1.6;">KopaBook, the free record book for your business.<br><a href="https://kopabook.com" style="color: #166534;">kopabook.com</a></p>
-        </div>
-      </div>
-    </div>`;
+  const subject = "Verify your KopaBook email";
+  const name = String(userName || "").trim() || "there";
+  const text = `Hello ${name},\n\nThanks for creating your KopaBook account. Confirm this email address:\n${safeUrl(verifyUrl)}\n\nThis link works once and expires in 24 hours. If you did not create a KopaBook account, ignore this email.${textFooter}`;
+  const html = shell({
+    preheader: "Confirm your email to finish setting up KopaBook.",
+    heading: "Verify your email",
+    bodyHtml: p(`Hello ${escapeHtml(name)},`)
+      + p("Thanks for creating your KopaBook account. Tap the button to confirm this email address and keep your business book safe.")
+      + note("This link works once and expires in 24 hours. If you did not create a KopaBook account, ignore this email.")
+      + fallbackLink(verifyUrl),
+    cta: { label: "Verify my email", url: verifyUrl },
+  });
   return { subject, text, html };
 }
 
-// Receipt email: same visual style as resetPasswordEmail (white card,
-// green header rule, KopaBook footer). Amounts arrive pre-formatted.
-//   receiptEmail({ businessName, saleNumber, date, items, subtotal,
-//     discount, total, paidByMethod, change, balanceDue, dueDate, footer })
-// items: [{ name, qty, unit, unitPrice, lineTotal }] (formatted strings).
-// paidByMethod: [{ mode, amount }] (formatted strings).
+export function contractSignEmail({ title, partyAName, partyBName, shareUrl, days }) {
+  const subject = `Please read and sign: ${String(title || "Contract").slice(0, 120)}`;
+  const text = `Hello ${partyBName || "there"},\n\n${partyAName || "A business"} sent you a contract to read and sign: ${title || "Contract"}. No KopaBook account is needed.\n\nOpen it here:\n${safeUrl(shareUrl)}\n\nThe link works for ${days} days. After signing, download your own signed copy and keep it outside KopaBook too.${textFooter}`;
+  const html = shell({
+    preheader: `${partyAName || "A business"} sent you a contract to read and sign.`,
+    heading: "A contract is ready for you",
+    bodyHtml: p(`Hello ${escapeHtml(partyBName || "there")},`)
+      + p(`<strong>${escapeHtml(partyAName || "A business")}</strong> sent you a contract to read and sign: <strong>${escapeHtml(title || "Contract")}</strong>. No KopaBook account is needed.`)
+      + note(`The link works for ${escapeHtml(days)} days. Read everything before you sign. After signing, download your own signed copy and keep it outside KopaBook too.`)
+      + fallbackLink(shareUrl),
+    cta: { label: "Open and sign the contract", url: shareUrl },
+  });
+  return { subject, text, html };
+}
+
+export function contractSignedEmail({ title, copyUrl, verifyUrl, code }) {
+  const subject = `Signed copy: ${String(title || "Contract").slice(0, 120)}`;
+  const text = `This contract is signed: ${title || "Contract"}.\n\nYour signed copy:\n${safeUrl(copyUrl)}\n\nVerification code: ${code}\nCheck it any time:\n${safeUrl(verifyUrl)}\n\nKeep your copy outside KopaBook too. Download the PDF from the link above.${textFooter}`;
+  const html = shell({
+    preheader: "Your signed contract copy is ready to download.",
+    heading: "Contract signed",
+    bodyHtml: p(`<strong>${escapeHtml(title || "Contract")}</strong> is signed. Your signed copy is ready.`)
+      + p(`Verification code: <strong style="letter-spacing:.08em;">${escapeHtml(code)}</strong><br><a href="${escapeHtml(safeUrl(verifyUrl))}" style="color:#166534;">Check this signed copy</a>`)
+      + note("Keep your copy outside KopaBook too. Download the PDF and store it somewhere safe.")
+      + fallbackLink(copyUrl),
+    cta: { label: "Open your signed copy", url: copyUrl },
+  });
+  return { subject, text, html };
+}
+
+export function transcriptEmail({ visitorName, dateStr, messages }) {
+  const subject = `Your KopaBook chat transcript (${dateStr})`;
+  const rows = (Array.isArray(messages) ? messages : []).map((m) => ({
+    who: String(m.who || "Support"), time: String(m.time || ""), message: String(m.message || ""),
+  }));
+  const text = `Chat transcript - ${dateStr}\nVisitor: ${visitorName}\n\n`
+    + rows.map((m) => `[${m.time}] ${m.who}: ${m.message}`).join("\n")
+    + `\n\nQuestions? info@kopabook.com or WhatsApp +234 813 024 4617.${textFooter}`;
+  const rowsHtml = rows.map((m) => `<tr>
+      <td style="color:#94a3b8;font-size:12px;white-space:nowrap;vertical-align:top;padding:8px 10px 8px 0;">${escapeHtml(m.time)}</td>
+      <td style="padding:8px 0;color:#334155;font-size:14px;line-height:1.55;border-bottom:1px solid #f1f5f1;"><strong style="color:#14532d;">${escapeHtml(m.who)}:</strong> ${escapeHtml(m.message)}</td>
+    </tr>`).join("");
+  const html = shell({
+    preheader: `Your KopaBook support chat from ${dateStr}.`,
+    heading: "Your chat transcript",
+    bodyHtml: p(`${escapeHtml(dateStr)} &middot; ${escapeHtml(visitorName)}`)
+      + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;">${rowsHtml}</table>`
+      + note('Questions? Email <a href="mailto:info@kopabook.com" style="color:#166534;">info@kopabook.com</a> or WhatsApp +234 813 024 4617.'),
+  });
+  return { subject, text, html };
+}
+
+// Receipt email. Amounts arrive pre-formatted by the caller.
 export function receiptEmail({ businessName, saleNumber, date, items, subtotal, discount, total, paidByMethod, change, balanceDue, dueDate, footer }) {
   const biz = String(businessName || "My Business").trim();
   const subject = `Receipt ${saleNumber || ""} — ${biz}`.trim();
@@ -176,7 +308,7 @@ export function receiptEmail({ businessName, saleNumber, date, items, subtotal, 
   if (subtotal && subtotal !== total) textLines.push(`Subtotal: ${subtotal}`);
   if (discount && !/^[^0-9]*0(\.00)?$/.test(String(discount))) textLines.push(`Discount: ${discount}`);
   textLines.push(`Total: ${total}`);
-  if (Array.isArray(paidByMethod)) for (const p of paidByMethod) textLines.push(`Paid (${p.mode || "Cash"}): ${p.amount}`);
+  if (Array.isArray(paidByMethod)) for (const pm of paidByMethod) textLines.push(`Recorded payment (${pm.mode || "Cash"}): ${pm.amount}`);
   if (change) textLines.push(`Change given: ${change}`);
   if (balanceDue) {
     textLines.push(`Balance due: ${balanceDue}`);
@@ -185,46 +317,34 @@ export function receiptEmail({ businessName, saleNumber, date, items, subtotal, 
     textLines.push("Paid in full. Thank you for buying from us.");
   }
   if (footer) { textLines.push(""); textLines.push(String(footer)); }
-  textLines.push("Powered by KopaBook");
+  textLines.push("", "Recorded with KopaBook, the business book for Africa and the world.", "kopabook.com");
   const text = textLines.join("\n");
 
-  const row = (label, value, strong) => `
-    <tr>
-      <td style="padding: 6px 0; color: #374151; font-size: 15px;">${escapeHtml(label)}</td>
-      <td style="padding: 6px 0; text-align: right; color: #111827; font-size: 15px; ${strong ? "font-weight: 700;" : ""}">${escapeHtml(value)}</td>
+  const row = (label, value, strong) => `<tr>
+      <td style="padding:7px 0;color:#475569;font-size:15px;">${escapeHtml(label)}</td>
+      <td style="padding:7px 0;text-align:right;color:#0f172a;font-size:15px;${strong ? "font-weight:800;" : ""}">${escapeHtml(value)}</td>
     </tr>`;
-  const itemRows = itemLines.map((it) => `
-    <tr>
-      <td style="padding: 8px 0; color: #111827; font-size: 15px; border-bottom: 1px solid #f3f4f6;">${escapeHtml(it.label)}</td>
-      <td style="padding: 8px 0; text-align: right; color: #111827; font-size: 15px; font-weight: 600; border-bottom: 1px solid #f3f4f6; white-space: nowrap;">${escapeHtml(it.amount)}</td>
+  const itemRows = itemLines.map((it) => `<tr>
+      <td style="padding:9px 0;color:#0f172a;font-size:15px;line-height:1.45;border-bottom:1px solid #eef2ee;">${escapeHtml(it.label)}</td>
+      <td style="padding:9px 0;text-align:right;color:#0f172a;font-size:15px;font-weight:700;border-bottom:1px solid #eef2ee;white-space:nowrap;">${escapeHtml(it.amount)}</td>
     </tr>`).join("");
-  const paidRows = (Array.isArray(paidByMethod) ? paidByMethod : []).map((p) => row(`Paid (${p.mode || "Cash"})`, p.amount)).join("");
+  const paidRows = (Array.isArray(paidByMethod) ? paidByMethod : [])
+    .map((pm) => row(`Recorded payment (${pm.mode || "Cash"})`, pm.amount)).join("");
   const balanceBlock = balanceDue
     ? row("Balance due", balanceDue, true) + (dueDate ? row("Due date", dueDate) : "")
-    : `<p style="color: #15803d; font-size: 15px; font-weight: 600; margin: 12px 0 0;">Paid in full. Thank you!</p>`;
-  const html = `
-    <div style="font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f3f6f3; padding: 32px 16px;">
-      <div style="max-width: 480px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e5e7eb;">
-        <div style="padding: 24px 24px 16px; text-align: center; border-bottom: 3px solid #166534;">
-          <div style="color: #14532d; font-size: 22px; font-weight: 800;">${escapeHtml(biz)}</div>
-          <div style="color: #6b7280; font-size: 14px; margin-top: 4px;">Receipt ${escapeHtml(saleNumber || "")}${date ? ` · ${escapeHtml(date)}` : ""}</div>
-        </div>
-        <div style="padding: 20px 28px 8px;">
-          <table style="width: 100%; border-collapse: collapse;">${itemRows}</table>
-          <table style="width: 100%; border-collapse: collapse; margin-top: 12px;">
-            ${subtotal && subtotal !== total ? row("Subtotal", subtotal) : ""}
-            ${discount ? row("Discount", discount) : ""}
-            ${row("TOTAL", total, true)}
-            ${paidRows}
-            ${change ? row("Change given", change) : ""}
-            ${balanceBlock}
-          </table>
-          ${footer ? `<p style="color: #6b7280; font-size: 14px; line-height: 1.6; margin: 20px 0 0; text-align: center;">${escapeHtml(footer)}</p>` : ""}
-        </div>
-        <div style="background: #f9fafb; padding: 16px 28px; border-top: 1px solid #e5e7eb;">
-          <p style="color: #9ca3af; font-size: 12px; margin: 0; line-height: 1.6;">Powered by KopaBook<br><a href="https://kopabook.com" style="color: #166534;">kopabook.com</a></p>
-        </div>
-      </div>
-    </div>`;
+    : `<tr><td colspan="2" style="padding:12px 0 0;color:#15803d;font-size:15px;font-weight:700;">Paid in full. Thank you!</td></tr>`;
+  const html = shell({
+    preheader: `Receipt ${saleNumber || ""} from ${biz}, total ${total}.`,
+    heading: biz,
+    bodyHtml: p(`Receipt ${escapeHtml(saleNumber || "")}${date ? ` &middot; ${escapeHtml(date)}` : ""}`)
+      + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${itemRows}</table>`
+      + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;">
+          ${subtotal && subtotal !== total ? row("Subtotal", subtotal) : ""}
+          ${discount ? row("Discount", discount) : ""}
+          ${row("TOTAL", total, true)}${paidRows}
+          ${change ? row("Change given", change) : ""}${balanceBlock}
+        </table>`
+      + (footer ? `<p style="margin:20px 0 16px;color:#64748b;font-size:14px;line-height:1.6;text-align:center;">${escapeHtml(footer)}</p>` : ""),
+  });
   return { subject, text, html };
 }

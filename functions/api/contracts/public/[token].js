@@ -3,7 +3,7 @@
 // is stored, it expires, and the owner can revoke it. Signing is
 // rate limited and fully validated. Fail closed on every doubt.
 import { toSqliteDate } from "../../_utils";
-import { sendMail, sha256Hex } from "../../_mail";
+import { sendMail, sha256Hex, contractSignedEmail } from "../../_mail";
 import {
   json, ensureContractTables, shapeContract, insertEvent,
   validSignatureData, pdfResponse, computeDocumentHash,
@@ -94,12 +94,9 @@ export async function onRequestPost(context) {
     const verifyUrl = `${origin}/verify-contract?code=${encodeURIComponent(code)}`;
     let emailedSigner = false;
     let emailedOwner = false;
-    const mail = (to) => sendMail(context.env, {
-      to,
-      subject: `Signed copy: ${contract.title}`,
-      text: `This contract is signed.\n\nYour signed copy: ${copyUrl}\nVerification code: ${code}\nCheck it any time: ${verifyUrl}\n\nKeep your copy outside KopaBook too. Download the PDF from the link above.`,
-      html: `<p>This contract is signed.</p><p><a href="${copyUrl}">Open your signed copy</a> and download the PDF to keep.</p><p>Verification code: ${code}<br><a href="${verifyUrl}">Check this signed copy</a></p>`,
-    });
+    const mail = (to) => sendMail(context.env, { to, ...contractSignedEmail({
+      title: contract.title, copyUrl, verifyUrl, code,
+    }) });
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(contract.party_b_contact || "").trim())) {
       try { await mail(contract.party_b_contact.trim()); emailedSigner = true; } catch (e) {}
     }
