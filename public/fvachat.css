@@ -700,3 +700,18 @@ body.kb-in-app #fva-chat-btn { bottom: calc(95px + env(safe-area-inset-bottom, 0
 .fva-proposal-btn{min-height:48px;border-radius:999px;font-weight:800}
 #fva-voice-btn{min-width:44px;min-height:44px;border-radius:999px}
 #fva-chat-input-area{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+
+/* Mobile-first no-zoom typing 2026-12-25: 16px inputs stop iOS
+   focus zoom (no maximum-scale, pinch zoom stays available). */
+#fva-chat-window input,#fva-chat-window textarea,#fva-chat-window select{font-size:16px !important}
+#fva-chat-messages{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#fva-chat-input-area{position:sticky;bottom:0;z-index:2}
+#fva-chat-window{touch-action:manipulation}
+@media(max-width:480px){
+  #fva-chat-window.open,body.kb-in-app #fva-chat-window.open{
+    height:calc(100dvh - env(safe-area-inset-top,0px) - 95px - env(safe-area-inset-bottom,0px));
+    max-height:calc(100dvh - env(safe-area-inset-top,0px) - 95px - env(safe-area-inset-bottom,0px));
+  }
+  #fva-chat-window.fva-keyboard.open{bottom:0;height:100dvh;max-height:100dvh}
+  #fva-chat-send{width:44px;height:44px}
+}
