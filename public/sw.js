@@ -21,7 +21,7 @@
 // open hardening, so installed apps drop the v9 shell and pick up the
 // current bundle instead of serving the old gate-less build. v11: rebrand copy set, Africa and world positioning,
 // so installed apps drop the v10 shell and pick up the new bundle.)
-const SHELL_CACHE = "kopabook-shell-v19"; // v19: Ask Kopa floating button, Chat bottom nav, chatbot center premium
+const SHELL_CACHE = "kopabook-shell-v20"; // v20: Ask Kopa full-screen mobile panel, bottom-sheet menu, rating after end only
 const API_CACHE = "kopabook-api-v1";
 const API_MAX_ENTRIES = 50;
 

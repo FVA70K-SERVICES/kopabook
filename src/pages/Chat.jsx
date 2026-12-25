@@ -132,6 +132,40 @@ export default function ChatPage({ side, session }) {
     );
   }
 
+  if (active) {
+    return (
+      <div className="card" style={{ marginTop: 16 }}>
+        <h3>{active === "ai" ? "Ask Kopa AI" : "Kopa Support"} is open</h3>
+        <p className="hint">
+          {active === "ai"
+            ? "You are on the Ask Kopa AI side. It works with your shop records only."
+            : "You are on the Kopa Support side. A person from the FVA70K team can join this same chat when you need one."}
+        </p>
+        {!chatReady && (
+          <p className="hint" aria-live="polite">
+            {chatWaited
+              ? (chatError || "Chat did not open. Check your connection and try again.")
+              : "Opening chat..."}
+          </p>
+        )}
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <button className="btn btn-primary btn-sm" onClick={openPanel}>
+            Open {active === "ai" ? "Ask Kopa AI" : "Kopa Support"}
+          </button>
+          {chatWaited && (
+            <button className="btn btn-secondary btn-sm" onClick={openPanel}>
+              Retry opening chat
+            </button>
+          )}
+          <a className="btn btn-secondary btn-sm" href={active === "ai" ? "/app/chat/support" : "/app/chat/ai"}>
+            Switch to {active === "ai" ? "Kopa Support" : "Ask Kopa AI"}
+          </a>
+          <a className="btn btn-secondary btn-sm" href="/app/chat">Back to chat home</a>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="chat-hero">
@@ -207,39 +241,6 @@ export default function ChatPage({ side, session }) {
           Clear Ask chat on this phone
         </button>
       </div>
-
-      {active && (
-        <div className="card" style={{ marginTop: 16 }}>
-          <h3>{active === "ai" ? "Ask Kopa AI" : "Kopa Support"} is open</h3>
-          <p className="hint">
-            {active === "ai"
-              ? "You are on the Ask Kopa AI side. It works with your shop records only."
-              : "You are on the Kopa Support side. A person from the FVA70K team can join this same chat when you need one."}
-          </p>
-          {!chatReady && (
-            <p className="hint" aria-live="polite">
-              {chatWaited
-                ? (chatError || "Chat did not open. Check your connection and try again.")
-                : "Opening chat..."}
-            </p>
-          )}
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <button className="btn btn-primary btn-sm" onClick={openPanel}>
-              Open {active === "ai" ? "Ask Kopa AI" : "Kopa Support"}
-            </button>
-            {chatWaited && (
-              <button className="btn btn-secondary btn-sm" onClick={openPanel}>
-                Retry opening chat
-              </button>
-            )}
-            <a className="btn btn-secondary btn-sm" href={active === "ai" ? "/app/chat/support" : "/app/chat/ai"}>
-              Switch to {active === "ai" ? "Kopa Support" : "Ask Kopa AI"}
-            </a>
-            <a className="btn btn-secondary btn-sm" href="/app/chat">Back to chat home</a>
-          </div>
-        </div>
-      )}
-
 
     </div>
   );

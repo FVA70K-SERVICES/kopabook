@@ -18,7 +18,7 @@ ok(!/icon: "[^a-z"]/.test(layout), "no emoji nav icons");
 const chat = read("src/pages/Chat.jsx");
 ok((chat.match(/NavIcon name=/g) || []).length >= 6, "chatbot quick cards SVG icons");
 ok(read("src/main.jsx").includes("polish.css"), "polish layer imported last");
-ok(read("public/sw.js").includes("kopabook-shell-v19"), "service worker bumped");
+ok(read("public/sw.js").includes("kopabook-shell-v20"), "service worker bumped");
 const contracts = read("src/pages/Contracts.jsx");
 ok(contracts.includes("records payments"), "records-payments wording kept");
 console.log(`premium-polish: ${n} checks pass`);

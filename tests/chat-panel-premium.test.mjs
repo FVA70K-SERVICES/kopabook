@@ -1,0 +1,21 @@
+import {readFileSync} from "node:fs";
+let n=0;const ok=(c,m)=>{n++;if(!c){console.error("FAIL",m);process.exit(1)}};
+const css=readFileSync("public/fvachat.css","utf8"),js=readFileSync("public/fvachat.js","utf8"),
+chat=readFileSync("src/pages/Chat.jsx","utf8"),sw=readFileSync("public/sw.js","utf8");
+ok(css.includes("inset:0!important")&&css.includes("height:100dvh!important"),"full-screen sheet");
+ok(css.includes("linear-gradient(135deg,#14532d"),"green header");
+ok(css.includes('#fva-chat-header>div:first-child::before'),"avatar");
+ok(css.includes("data:image/svg+xml")&&css.includes("#fva-chat-sound"),"bell svg");
+ok(css.includes("#fva-chat-menu-dropdown{position:fixed"),"menu bottom sheet");
+ok(css.includes("#fva-chat-quick{flex-wrap:nowrap;overflow-x:auto"),"chips scroll row");
+ok(css.includes(".fva-pa-card{width:auto;max-width:92%"),"briefing compact");
+ok(css.includes("grid-template-columns:repeat(8,1fr)"),"emoji compact grid");
+ok(css.includes("#fva-chat-rating{display:none!important}"),"rating hidden");
+ok(css.includes("fva-ended #fva-chat-rating{display:block!important;"),"rating after end");
+ok(css.includes("font-size:16px!important"),"16px no zoom");
+ok(js.includes("win.classList.add('fva-ended')"),"ended class on rating");
+ok(js.includes('win.style.bottom = "0"'),"sheet bottom 0");
+ok(!js.includes('calc(95px + env(safe-area-inset-bottom, 0px) + " + covered'),"keyboard lift no nav gap");
+ok(chat.includes("if (active) {"),"center hidden behind panel");
+ok(sw.includes("kopabook-shell-v20"),"sw v20");
+console.log(`chat-panel-premium ${n} checks pass`);

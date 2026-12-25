@@ -529,7 +529,7 @@
     try {
       if (window.innerWidth <= 480) {
         win.style.left = "0"; win.style.right = "0";
-        win.style.top = "env(safe-area-inset-top, 0px)"; win.style.bottom = "calc(95px + env(safe-area-inset-bottom, 0px))";
+        win.style.top = "0"; win.style.bottom = "0";
         win.style.width = "auto"; win.style.maxWidth = "none";
         win.style.height = "auto"; win.style.maxHeight = "none";
         win.style.borderRadius = "0";
@@ -541,7 +541,7 @@
             const vv = window.visualViewport;
             const covered = window.innerHeight - vv.height - (vv.offsetTop || 0);
             if (covered > 80) {
-              win.style.bottom = "calc(95px + env(safe-area-inset-bottom, 0px) + " + covered + "px)";
+              win.style.bottom = covered + "px";
               win.style.top = Math.max(0, vv.offsetTop || 0) + "px";
             }
           } catch (e) {}
@@ -593,7 +593,7 @@
         win.classList.add("fva-keyboard");
         // Round 10: same 95px + inset base as applyNarrowSheet, plus
         // the keypad-covered height (was a fixed 88px + covered).
-        win.style.bottom = "calc(95px + env(safe-area-inset-bottom, 0px) + " + covered + "px)";
+        win.style.bottom = covered + "px";
         win.style.top = Math.max(0, vv.offsetTop || 0) + "px";
       } else if (keyboardOpen) {
         keyboardOpen = false;
@@ -626,6 +626,7 @@
       else if (side === 'ai' || side === 'support') setChatMode(side, true);
     }
     isOpen = true;
+    win.classList.remove('fva-ended');
     win.classList.add('open');
     applyNarrowSheet();
     // The launcher becomes the big × while open and sits over the bottom
@@ -678,6 +679,7 @@
 
   function hideChatRating() {
     try {
+      win.classList.remove('fva-ended');
       const r = body.querySelector('#fva-chat-rating');
       if (r) r.style.display = 'none';
     } catch {}
@@ -2800,8 +2802,13 @@
 
   function showRating() {
     hideEmojiPicker();
+    win.classList.add('fva-ended');
     const r = body.querySelector('#fva-chat-rating');
     if (r) r.style.display = 'block';
+    const ia = body.querySelector('#fva-chat-input-area');
+    if (ia) ia.style.display = 'none';
+    const q = body.querySelector('#fva-chat-quick');
+    if (q) q.style.display = 'none';
   }
 
   async function submitRating(value) {
