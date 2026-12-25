@@ -54,6 +54,8 @@ const SettingsPage = lazy(() => import("./pages/Settings"));
 const ActivityPage = lazy(() => import("./pages/Activity"));
 const NotebookPage = lazy(() => import("./pages/Notebook"));
 const CalculatorPage = lazy(() => import("./pages/Calculator"));
+const AccountingPage = lazy(() => import("./pages/Accounting"));
+const InvoicePublicPage = lazy(() => import("./pages/InvoicePublic"));
 const AdminPage = lazy(() => import("./pages/Admin"));
 const ChatPage = lazy(() => import("./pages/Chat"));
 import { NAV_MODULES, modulesForRole, modulesForType } from "./lib/businessTypes";
@@ -199,6 +201,9 @@ function AppRoute({ session }) {
   // Contract signing link and verification: public pages, the other
   // party signs with no KopaBook account, signed copies verify
   // outside KopaBook.
+  if (path === "/invoice") {
+    return <Suspense fallback={null}><InvoicePublicPage /></Suspense>;
+  }
   if (path.startsWith("/contract/")) {
     return (
       <Suspense fallback={<PageFallback label="Opening contract..." />}>
@@ -280,6 +285,7 @@ function AppRoute({ session }) {
     else if (path === "/app/history") page = <HistoryPage session={session} />;
     else if (path === "/app/notebook") page = <NotebookPage session={session} />;
     else if (path === "/app/calculator") page = <CalculatorPage />;
+    else if (path === "/app/accounting") page = <AccountingPage />;
     else if (path === "/app/chat") page = <ChatPage side="home" session={session} />;
     else if (path === "/app/chat/ai") page = <ChatPage side="ai" session={session} />;
     else if (path === "/app/chat/support") page = <ChatPage side="support" session={session} />;

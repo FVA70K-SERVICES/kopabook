@@ -21,7 +21,7 @@
 // open hardening, so installed apps drop the v9 shell and pick up the
 // current bundle instead of serving the old gate-less build. v11: rebrand copy set, Africa and world positioning,
 // so installed apps drop the v10 shell and pick up the new bundle.)
-const SHELL_CACHE = "kopabook-shell-v21"; // v21: calculator mobile fit, no zoom overflow
+const SHELL_CACHE = "kopabook-shell-v22"; // v22: accounting suite invoices bills bank statements
 const API_CACHE = "kopabook-api-v1";
 const API_MAX_ENTRIES = 50;
 

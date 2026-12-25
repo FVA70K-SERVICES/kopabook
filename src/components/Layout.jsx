@@ -26,6 +26,7 @@ const ALL_LINKS = [
   { to: "/app/contracts", label: "Contracts", icon: "contracts" },
   { to: "/app/messages", label: "Messages", icon: "messages" },
   { to: "/app/reports", label: "Reports", icon: "reports" },
+  { to: "/app/accounting", label: "Accounting", icon: "reports" },
   { to: "/app/staff", label: "Staff", icon: "staff" },
   { to: "/app/activity", label: "Activity", icon: "activity" },
   { to: "/app/history", label: "History", icon: "history" },

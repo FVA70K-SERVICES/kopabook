@@ -88,7 +88,9 @@ export function modulesForType(key) {
   // Contracts is universal too: every business type can send and sign
   // contracts. Guests never see it, the account gate handles that.
   const withContracts = withProjects.includes("contracts") ? withProjects : [...withProjects, "contracts"];
-  return withContracts.includes("history") ? withContracts : [...withContracts, "history"];
+  const withHistory = withContracts.includes("history") ? withContracts : [...withContracts, "history"];
+  // Accounting is universal: every business type invoices and reconciles.
+  return withHistory.includes("accounting") ? withHistory : [...withHistory, "accounting"];
 }
 
 // Sidebar grouping: section label -> module keys in display order.
@@ -102,7 +104,7 @@ export const NAV_GROUPS = [
   { label: "Customers", modules: ["customers", "debts"] },
   { label: "Stock", modules: ["suppliers", "import", "expenses"] },
   { label: "Hotels", modules: ["hotels"] },
-  { label: "Insights", modules: ["messages", "reports", "history", "activity"] },
+  { label: "Insights", modules: ["messages", "reports", "accounting", "history", "activity"] },
   { label: "Tools", modules: ["notebook", "calculator", "projects"] },
   { label: "Setup", modules: ["staff", "settings"] },
 ];
@@ -222,7 +224,7 @@ export const COUNTRIES = [
 // Mobile bottom-bar priority: most-used modules first per business.
 export const MOBILE_PRIORITY = [
   "dashboard", "sales", "hotels", "products", "services", "customers",
-  "debts", "projects", "contracts", "expenses", "messages", "reports", "notebook", "calculator", "suppliers", "import",
+  "debts", "projects", "contracts", "expenses", "messages", "reports", "accounting", "notebook", "calculator", "suppliers", "import",
   "staff", "settings",
 ];
 
@@ -242,6 +244,7 @@ export const NAV_MODULES = {
   "/app/contracts": "contracts",
   "/app/messages": "messages",
   "/app/reports": "reports",
+  "/app/accounting": "accounting",
   "/app/staff": "staff",
   "/app/activity": "activity",
   "/app/history": "history",
@@ -257,8 +260,8 @@ export const ROLE_MODULES = {
   partner: null,
   // Everyone keeps the staff page for their own shift clock; management
   // sections inside it are owner/partner only.
-  manager: ["dashboard", "sales", "services", "products", "suppliers", "import", "expenses", "customers", "hotels", "debts", "projects", "contracts", "messages", "reports", "history", "staff", "notebook", "calculator"],
-  accountant: ["dashboard", "expenses", "projects", "reports", "history", "customers", "messages", "staff", "notebook", "calculator"],
+  manager: ["dashboard", "accounting", "sales", "services", "products", "suppliers", "import", "expenses", "customers", "hotels", "debts", "projects", "contracts", "messages", "reports", "history", "staff", "notebook", "calculator"],
+  accountant: ["dashboard", "accounting", "expenses", "projects", "reports", "history", "customers", "messages", "staff", "notebook", "calculator"],
   cashier: ["dashboard", "history", "sales", "services", "products", "customers", "debts", "messages", "staff", "notebook", "calculator"],
   storekeeper: ["dashboard", "history", "products", "suppliers", "import", "messages", "staff", "notebook", "calculator"],
   attendant: ["dashboard", "history", "sales", "services", "products", "customers", "debts", "messages", "staff", "notebook", "calculator"],

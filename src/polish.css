@@ -214,3 +214,26 @@ body.kb-in-app #fva-chat-btn{display:none !important}
 .calc-hist-text{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .calc-hist-reuse{flex:0 0 auto;color:var(--brand);font-weight:700}
 @media(max-width:380px){.calc-card{padding:14px}.calc-key{min-height:52px;font-size:19px}.calc-memrow{grid-template-columns:minmax(56px,auto) repeat(4,minmax(0,1fr))}}
+
+/* Accounting suite (QuickBooks-class records) */
+.acct{max-width:980px;margin:0 auto;padding-bottom:96px;box-sizing:border-box}
+.acct-note{color:var(--muted);font-size:14px;line-height:1.5}
+.acct-tabs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 0 12px;scrollbar-width:none}
+.acct-tabs button{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;scroll-snap-align:start}
+.acct-tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.acct-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.acct-line{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.acct-line span{color:var(--muted)}
+.acct-form{display:grid;gap:10px;margin-bottom:14px}
+.acct-form input,.acct-form select,.acct-form textarea{width:100%;min-width:0;min-height:48px;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-sizing:border-box}
+.acct-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acct-btn{min-height:48px;border-radius:999px;padding:0 20px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.acct-row{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.acct-row span{color:var(--muted);font-size:14px}
+.acct-row button{min-height:44px;border-radius:999px;padding:0 16px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.acct-pay{display:flex;gap:8px;align-items:center}
+.acct-pay input{width:130px;min-height:44px;font-size:16px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.acct-link{background:none;border:none;color:var(--brand);font-weight:700;padding:6px 0;min-height:44px}
+.acct-msg{background:var(--brand-soft);color:var(--brand-dark,var(--brand));border-radius:12px;padding:12px 14px;font-weight:600}
+@media(max-width:520px){.acct-2{grid-template-columns:minmax(0,1fr)}.acct-row{align-items:stretch}.acct-pay{width:100%}.acct-pay input{flex:1}}
+.acct-btn.btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
