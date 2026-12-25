@@ -16,5 +16,5 @@ ok(css.includes(".calc-hist-text{flex:1 1 auto;min-width:0;overflow-wrap:anywher
 ok(css.includes(".calc-clear{flex:0 0 auto}"),"clear visible");
 ok(css.includes('[data-theme="dark"] .calc-display'),"dark display");
 ok(css.includes("text-overflow:ellipsis"),"display truncates");
-ok(sw.includes("kopabook-shell-v23"),"sw v23");
+ok(sw.includes("kopabook-shell-v24"),"sw v24");
 console.log(`calculator-mobile-fit ${n} checks pass`);

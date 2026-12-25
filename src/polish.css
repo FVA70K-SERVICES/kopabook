@@ -244,3 +244,12 @@ body,.layout,.main,.card{background-color:var(--bg,#f7f8f7)}
 .kb-route-skeleton{padding:18px;display:grid;gap:12px}
 .kb-route-skeleton span{display:block;height:72px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,#e3e8e3)}
 .kb-route-skeleton span:first-child{height:110px}
+
+/* Accounting Pro: grouped actions, download pills, statement lines */
+.acct-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acct-actions button,.acct-download{min-height:44px;border-radius:999px;padding:0 16px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none;text-transform:capitalize}
+.acct-actions button.btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.acct .card h3{margin:0 0 10px}
+.acct-line small{color:var(--muted);font-weight:400}
+.acct-form input[type="file"]{padding:12px}
+@media(max-width:520px){.acct-actions{width:100%}.acct-actions button,.acct-download{flex:1 1 auto;justify-content:center}}

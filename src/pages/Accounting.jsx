@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { api, fmt, todayISO } from "../lib/api";
 import { invoiceTotals, isOverdue } from "../lib/accounting";
+import AccountingPro from "./AccountingPro";
 
 // Accounting suite: invoices, bills, purchase orders, chart of accounts,
 // bank reconciliation, statements, recurring, payroll records, time.
 // KopaBook records payments received/made; it never takes or collects them.
-const TABS = ["Overview", "Invoices", "Bills", "Orders", "Bank", "Accounts", "Payroll & time", "Recurring"];
+const TABS = ["Overview", "Invoices", "Bills", "Orders", "Bank", "Accounts", "Payroll & time", "Recurring", "Pro tools"];
 
 export default function AccountingPage() {
   const [data, setData] = useState(null);
@@ -192,6 +193,8 @@ export default function AccountingPage() {
           {data.time.map((t) => <div className="card acct-row" key={t.id}><div><strong>{t.person_name}</strong> · {t.minutes} min<br /><span>{t.project_name || "General"} · {t.worked_on}</span></div></div>)}
         </>
       )}
+
+      {tab === "Pro tools" && <AccountingPro />}
 
       {tab === "Recurring" && (
         <>

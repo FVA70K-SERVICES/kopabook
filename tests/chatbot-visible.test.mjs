@@ -15,7 +15,7 @@ ok(chat.includes("Chat needs a free account"),"guest locked state");
 ok(css.includes("env(safe-area-inset-bottom")&&css.includes(".ask-kopa-fab"),"fab safe-area");
 ok(css.includes("body.kb-in-app #fva-chat-btn"),"no double launcher");
 ok(widget.includes("AI core untouched"),"widget css only");
-ok(read("public/sw.js").includes("kopabook-shell-v23"),"sw v23");
+ok(read("public/sw.js").includes("kopabook-shell-v24"),"sw v24");
 ok(widget.includes("font-size:16px !important"),"16px inputs no iOS zoom");
 ok(widget.includes("100dvh")&&widget.includes("overscroll-behavior:contain"),"dvh messages scroll");
 console.log(`chatbot-visible: ${n} checks pass`);
