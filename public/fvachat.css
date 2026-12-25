@@ -691,3 +691,12 @@ body.kb-in-app #fva-chat-btn { bottom: calc(95px + env(safe-area-inset-bottom, 0
   #fva-chat-messages { scroll-behavior: auto !important; }
   #fva-chat-btn, .fva-star, .fva-quick-btn, .fva-proposal-btn, #fva-voice-btn { transition: none !important; }
 }
+
+/* Chatbot premium 2026-12-25: CSS only, AI core untouched */
+#fva-chat-window{border-radius:22px}
+.fva-msg{border-radius:18px}
+.fva-quick-btn{min-height:44px;border-radius:999px;padding:10px 16px}
+.fva-proposal-card{border-radius:18px;border-width:1.5px}
+.fva-proposal-btn{min-height:48px;border-radius:999px;font-weight:800}
+#fva-voice-btn{min-width:44px;min-height:44px;border-radius:999px}
+#fva-chat-input-area{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}

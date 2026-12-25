@@ -84,7 +84,7 @@ export default function Layout({ session, children }) {
   // Mobile bottom bar: top priority modules for this org + a More drawer button.
   const mobileLinks = [...VISIBLE]
     .sort((a, b) => MOBILE_PRIORITY.indexOf(NAV_MODULES[a.to]) - MOBILE_PRIORITY.indexOf(NAV_MODULES[b.to]))
-    .slice(0, 4);
+    .slice(0, 3);
 
   useEffect(() => {
     api.get("/api/billing").then((d) => { setBilling(d); setCachedList("billing", session?.business?.id, d); }).catch(() => {});
@@ -157,13 +157,13 @@ export default function Layout({ session, children }) {
           <div className="nav-group">
             <div className="nav-group-label">Chat</div>
             <a href="/app/chat/ai" className="ask-ai-entry" title="Ask Kopa AI">
-              <span className="nico">🤖</span><span className="lbl">Ask Kopa AI</span>
+              <span className="nico"><NavIcon name="messages" /></span><span className="lbl">Ask Kopa AI</span>
             </a>
             <a href="/app/chat/support" className={navCls("/app/chat/support")} title="Kopa Support">
-              <span className="nico">💬</span><span className="lbl">Kopa Support</span>
+              <span className="nico"><NavIcon name="messages" /></span><span className="lbl">Kopa Support</span>
             </a>
             <a href="/app/chat" className={path === "/app/chat" ? "active" : ""} title="Chatbot Center">
-              <span className="nico">🏠</span><span className="lbl">Chatbot Center</span>
+              <span className="nico"><NavIcon name="dashboard" /></span><span className="lbl">Chatbot Center</span>
             </a>
           </div>
         </nav>)}
@@ -289,6 +289,14 @@ export default function Layout({ session, children }) {
         {children}
       </div>
 
+      {!path.startsWith("/app/chat") && (
+        <a href="/app/chat" className="ask-kopa-fab" aria-label={session.guest ? "Ask Kopa, chat needs a free account" : "Ask Kopa chatbot center"}>
+          <span className="ask-kopa-fab-icon"><NavIcon name="messages" /></span>
+          <span>Ask Kopa</span>
+          {session.guest && <span className="ask-kopa-fab-lock" aria-hidden="true">Free account</span>}
+        </a>
+      )}
+
       <nav className="mobilebar">
         {mobileLinks.map((l) => (
           <a key={l.to} href={l.to} className={navCls(l.to)}>
@@ -296,6 +304,10 @@ export default function Layout({ session, children }) {
             {l.label}
           </a>
         ))}
+        <a href="/app/chat" className={"mobile-chat" + (path.startsWith("/app/chat") ? " active" : "")} aria-label="Chat, Ask Kopa and Kopa Support">
+          <span className="mi"><NavIcon name="messages" /></span>
+          Chat
+        </a>
         <button className="more-btn" onClick={() => setOpen(true)} aria-label="More menu">
           <span className="mi">☰</span>
           More

@@ -123,7 +123,7 @@ export default function ChatPage({ side, session }) {
       <div>
         <div className="page-head"><h1>Chatbot Center</h1></div>
         <div className="card chat-lock-card">
-          <div className="icon">🔒</div>
+          <div className="icon chat-door-icon"><NavIcon name="settings" /></div>
           <h3>Chat needs a free account</h3>
           <p className="hint">Guest mode covers the free book on this phone. Ask Kopa and Kopa Support are account features, so your records and support thread stay safe and scoped to your business. Create a free account and your guest records move up with you.</p>
           <p><a className="btn btn-primary" href="/register">Create free account</a></p>
@@ -134,19 +134,22 @@ export default function ChatPage({ side, session }) {
 
   return (
     <div>
-      <div className="page-head">
-        <h1>Chatbot Center</h1>
+      <div className="chat-hero">
+        <span className="chat-hero-icon"><NavIcon name="messages" /></span>
+        <div>
+          <h1>Chatbot Center</h1>
+          <p>Ask Kopa for your shop, or Kopa Support for help with KopaBook. Switching sides never loses the thread.</p>
+          <div className="chat-hero-pills">
+            <span>{online ? "Online" : "Offline, book still works"}</span>
+            <span>Confirm before anything records</span>
+            <span>Voice in Ask Kopa</span>
+          </div>
+        </div>
       </div>
-      <p className="hint" style={{ maxWidth: 640 }}>
-        One center, two clear doors, and switching sides never loses the thread.
-        Ask Kopa AI keeps the last 24 hours. Kopa Support conversations are
-        kept as a record, so you and the FVA70K team can always look back at
-        what was said.
-      </p>
 
       <div className="chat-door-grid">
         <a href="/app/chat/ai" className={"card chat-door-card" + (active === "ai" ? " active" : "")}>
-          <div className="icon">🤖</div>
+          <div className="icon chat-door-icon"><NavIcon name="messages" /></div>
           <h3>Ask Kopa AI</h3>
           <p>
             Your shop assistant, fully automated. It answers from your own records,
@@ -162,7 +165,7 @@ export default function ChatPage({ side, session }) {
         </a>
 
         <a href="/app/chat/support" className={"card chat-door-card" + (active === "support" ? " active" : "")}>
-          <div className="icon">💬</div>
+          <div className="icon chat-door-icon"><NavIcon name="customers" /></div>
           <h3>Kopa Support</h3>
           <p>
             Chat with the FVA70K team about KopaBook itself: pricing, features and problems. Quick platform answers first, then a real person, by hand, when you need one. Kopa Support cannot see or change your shop records. Support conversations are kept as a record for both sides, and you can read them back any time under Past support chats.
@@ -191,7 +194,15 @@ export default function ChatPage({ side, session }) {
 
       <div className="card chat-confirm-note" style={{ marginTop: 16 }}>
         <h3>You stay in control</h3>
-        <p className="hint">Chat only proposes. Nothing is recorded or changed until you tap Confirm on the card it shows you. Tap Cancel and nothing happens. Ask Kopa keeps the last 24 hours and clears on login; your Support thread is kept as a record.</p>
+        <p className="hint">Chat only proposes. Nothing is recorded or changed until you tap Confirm on the card it shows you. Tap Cancel and nothing happens.</p>
+        <div className="chat-confirm-example" aria-label="Example confirm card">
+          <span className="chat-confirm-tag">Example card</span>
+          <strong>Record this sale?</strong>
+          <span>Item, quantity and amount from your message</span>
+          <div><span className="chat-confirm-yes">Confirm</span><span className="chat-confirm-no">Cancel</span></div>
+        </div>
+        <h3 style={{ marginTop: 18 }}>History</h3>
+        <p className="hint">Ask Kopa keeps the last 24 hours and clears on login. Kopa Support conversations are kept as a record for both sides, read them back under Past support chats inside Kopa Support. Voice input and spoken replies live inside Ask Kopa where your phone supports them.</p>
         <button className="btn btn-secondary btn-sm" type="button" onClick={() => { try { localStorage.removeItem("fva_chat_session_kopabook"); } catch {} try { if (window.FVAChat && window.FVAChat.close) window.FVAChat.close(); } catch {} setChatReady(false); }}>
           Clear Ask chat on this phone
         </button>
