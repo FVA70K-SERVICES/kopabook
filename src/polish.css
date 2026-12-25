@@ -1,0 +1,139 @@
+/* KopaBook premium polish 2026-12-25: one token set, every surface.
+   Imported last so it refines the shared components (cards, rows,
+   tables, modals, nav) that home, dashboard, record, sales, stock,
+   debtors, expenses, projects, contracts, chatbot, settings and the
+   hidden admin all build from. No AI or payment logic lives here. */
+
+:root {
+  --radius: 16px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 2px rgba(20,35,26,.05), 0 10px 28px rgba(20,35,26,.07);
+  --surface-2: #eef4ef;
+  --tap: 44px;
+}
+[data-theme="dark"] {
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 12px 30px rgba(0,0,0,.35);
+  --surface-2: #1b2a20;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+img, video, svg { max-width: 100%; }
+.main, .wrap, .card, .metric-card, .cart, .table-wrap { min-width: 0; }
+
+/* ---------- type + heads ---------- */
+.page-head { margin-bottom: 16px; }
+.page-head h1 { font-size: clamp(22px, 5vw, 28px); line-height: 1.15; }
+.page-head .hint, .hint { overflow-wrap: anywhere; }
+h2 { letter-spacing: -.3px; }
+
+/* ---------- buttons: 44px floor, pill primary ---------- */
+.btn { border-radius: 999px; min-height: 48px; padding: 12px 22px; }
+.btn-sm { min-height: var(--tap); padding: 9px 16px; border-radius: 999px; }
+.btn-secondary { box-shadow: 0 1px 2px rgba(20,35,26,.05); }
+button, a.btn, input, select, textarea { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* ---------- cards: compact, grouped ---------- */
+.card { border-radius: 20px; padding: 20px; }
+.card h3 { font-size: 16.5px; }
+.metric-grid { gap: 10px; margin-bottom: 14px; }
+.metric-card { border-radius: 18px; padding: 14px 16px; position: relative; overflow: hidden; }
+.metric-card::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 4px;
+  background: var(--brand); opacity: .85;
+}
+.metric-card.warn::before { background: var(--gold); }
+.metric-card.bad::before { background: var(--danger); }
+.metric-card span { font-size: 11.5px; letter-spacing: .7px; }
+.metric-card strong { font-size: clamp(20px, 5.4vw, 27px); margin-top: 3px; overflow-wrap: anywhere; }
+.dash-grid { gap: 10px; }
+.list-card li { padding: 11px 0; min-height: var(--tap); align-items: center; }
+.list-card li > * { min-width: 0; overflow-wrap: anywhere; }
+.empty {
+  padding: 22px 14px; border: 1px dashed var(--line);
+  border-radius: var(--radius); background: var(--surface-2);
+}
+
+/* ---------- tables: grouped rows, never page overflow ---------- */
+.table-wrap { border-radius: 18px; -webkit-overflow-scrolling: touch; }
+table.data { font-size: 14.5px; }
+table.data th { padding: 10px 14px; position: sticky; top: 0; z-index: 1; }
+table.data td { padding: 11px 14px; vertical-align: middle; overflow-wrap: anywhere; }
+table.data tbody tr:hover td { background: var(--surface-2); }
+@media (hover: none) { table.data tbody tr:hover td { background: transparent; } }
+.pill { padding: 4px 10px; white-space: nowrap; }
+
+/* ---------- forms ---------- */
+.field { margin-bottom: 13px; }
+.field input, .field select, .field textarea {
+  min-height: 48px; border-radius: var(--radius-sm); padding: 11px 14px;
+}
+.field textarea { min-height: 84px; }
+.search { min-height: var(--tap); border-radius: 999px; background: var(--surface); color: var(--ink); min-width: 0; flex: 1 1 180px; }
+.toolbar { gap: 8px; margin-bottom: 14px; }
+.toolbar .btn { flex: 0 1 auto; }
+.alert { border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+.pw-toggle { width: var(--tap); height: var(--tap); right: 2px; }
+
+/* ---------- modals / sheets ---------- */
+.modal { border-radius: 22px 22px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); max-height: 92dvh; }
+@media (min-width: 640px) { .modal { border-radius: 22px; } }
+.modal-close { border-radius: 999px; }
+
+/* ---------- app shell / nav ---------- */
+.snav a { min-height: var(--tap); border-radius: 12px; }
+.snav .nico { display: inline-flex; width: 22px; height: 22px; flex: 0 0 22px; align-items: center; justify-content: center; }
+.snav .nico svg { width: 20px; height: 20px; }
+.sidebar .user button { min-height: var(--tap); }
+.collapse-btn { width: var(--tap); height: var(--tap); border-radius: 12px; }
+@media (max-width: 860px) {
+  .main { padding: 16px 14px calc(96px + env(safe-area-inset-bottom)); }
+  .mobilebar { padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .mobilebar a, .mobilebar .more-btn {
+    min-height: 52px; min-width: 52px; flex: 1 1 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    border-radius: 14px; font-size: 10.5px; font-weight: 600;
+  }
+  .mobilebar .mi { display: inline-flex; }
+  .mobilebar .mi svg { width: 21px; height: 21px; }
+  .sidebar { width: min(84vw, 300px); }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .form-card { padding: 24px 18px; margin: 22px auto; border-radius: 20px; }
+  .hero { padding: 44px 0 36px; }
+  .section { padding: 40px 0; }
+  .card { padding: 18px; }
+}
+
+/* ---------- marketing ---------- */
+.mnav-menu-btn { min-width: var(--tap); min-height: var(--tap); border-radius: 12px; }
+.mnav-dropdown a { min-height: var(--tap); display: flex; align-items: center; }
+.card .icon { border-radius: 14px; }
+.card .icon svg { width: 26px; height: 26px; }
+.price-card .amount { font-size: clamp(34px, 9vw, 44px); overflow-wrap: anywhere; }
+.faq summary { min-height: var(--tap); display: flex; align-items: center; }
+
+/* ---------- chatbot center ---------- */
+.chat-quick-card { min-height: 104px; }
+.chat-quick-card .icon { margin-bottom: 10px; }
+.chat-door-card { border-radius: 20px; }
+
+/* ---------- hidden admin ---------- */
+.kb-padmin-tab { min-height: var(--tap); }
+.kb-padmin-kv li { min-height: 40px; align-items: center; overflow-wrap: anywhere; }
+
+/* ---------- gate: error text never clips ---------- */
+.kb-gate { padding-left: 20px; padding-right: 20px; }
+.kb-gate-msg { color: var(--ink); max-width: 340px; text-align: center; overflow-wrap: anywhere; }
+.kb-gate-hint { text-align: center; overflow-wrap: anywhere; }
+
+/* ---------- qty stepper keeps 44px ---------- */
+@media (max-width: 480px) {
+  .qty-ctl button { width: var(--tap); height: var(--tap); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .snav a, .mobilebar a { transition: none; }
+}
+.menu-btn { color: var(--ink); background: var(--surface); }

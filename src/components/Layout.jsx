@@ -7,30 +7,31 @@ import SyncStatus from "./SyncStatus.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import UsageMeter, { UpgradeNudge } from "./UsageMeter.jsx";
 import Logo from "./Logo.jsx";
+import NavIcon from "./NavIcon.jsx";
 import { GuestBanner } from "./GuestMode.jsx";
 import AnnouncementBanner from "./AnnouncementBanner.jsx";
 
 const ALL_LINKS = [
-  { to: "/app/dashboard", label: "Dashboard", icon: "📊" },
-  { to: "/app/sales", label: "Sales", icon: "🧾" },
-  { to: "/app/services", label: "Services", icon: "🛠️" },
-  { to: "/app/products", label: "Products", icon: "📦" },
-  { to: "/app/suppliers", label: "Suppliers", icon: "🚚" },
-  { to: "/app/import", label: "Import", icon: "📥" },
-  { to: "/app/expenses", label: "Expenses", icon: "💸" },
-  { to: "/app/customers", label: "Customers", icon: "👥" },
-  { to: "/app/hotels", label: "Hotels", icon: "🏨" },
-  { to: "/app/debts", label: "Debts", icon: "📒" },
-  { to: "/app/projects", label: "Projects", icon: "📁" },
-  { to: "/app/contracts", label: "Contracts", icon: "📝" },
-  { to: "/app/messages", label: "Messages", icon: "💬" },
-  { to: "/app/reports", label: "Reports", icon: "📈" },
-  { to: "/app/staff", label: "Staff", icon: "🧑‍💼" },
-  { to: "/app/activity", label: "Activity", icon: "🕒" },
-  { to: "/app/history", label: "History", icon: "📜" },
-  { to: "/app/notebook", label: "Notebook", icon: "📓" },
-  { to: "/app/calculator", label: "Calculator", icon: "🧮" },
-  { to: "/app/settings", label: "Settings", icon: "⚙️" },
+  { to: "/app/dashboard", label: "Dashboard", icon: "dashboard" },
+  { to: "/app/sales", label: "Sales", icon: "sales" },
+  { to: "/app/services", label: "Services", icon: "services" },
+  { to: "/app/products", label: "Products", icon: "products" },
+  { to: "/app/suppliers", label: "Suppliers", icon: "suppliers" },
+  { to: "/app/import", label: "Import", icon: "import" },
+  { to: "/app/expenses", label: "Expenses", icon: "expenses" },
+  { to: "/app/customers", label: "Customers", icon: "customers" },
+  { to: "/app/hotels", label: "Hotels", icon: "hotels" },
+  { to: "/app/debts", label: "Debts", icon: "debts" },
+  { to: "/app/projects", label: "Projects", icon: "projects" },
+  { to: "/app/contracts", label: "Contracts", icon: "contracts" },
+  { to: "/app/messages", label: "Messages", icon: "messages" },
+  { to: "/app/reports", label: "Reports", icon: "reports" },
+  { to: "/app/staff", label: "Staff", icon: "staff" },
+  { to: "/app/activity", label: "Activity", icon: "activity" },
+  { to: "/app/history", label: "History", icon: "history" },
+  { to: "/app/notebook", label: "Notebook", icon: "notebook" },
+  { to: "/app/calculator", label: "Calculator", icon: "calculator" },
+  { to: "/app/settings", label: "Settings", icon: "settings" },
 ];
 
 export default function Layout({ session, children }) {
@@ -172,7 +173,7 @@ export default function Layout({ session, children }) {
               {g.label && <div className="nav-group-label">{g.label}</div>}
               {g.links.map((l) => (
                 <a key={l.to} href={l.to} className={navCls(l.to)} title={l.label}>
-                  <span className="nico">{l.icon}</span><span className="lbl">{l.label}</span>
+                  <span className="nico"><NavIcon name={l.icon} /></span><span className="lbl">{l.label}</span>
                 </a>
               ))}
             </div>
@@ -291,7 +292,7 @@ export default function Layout({ session, children }) {
       <nav className="mobilebar">
         {mobileLinks.map((l) => (
           <a key={l.to} href={l.to} className={navCls(l.to)}>
-            <span className="mi">{l.icon}</span>
+            <span className="mi"><NavIcon name={l.icon} /></span>
             {l.label}
           </a>
         ))}

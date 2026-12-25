@@ -1,3 +1,4 @@
+import NavIcon from "../components/NavIcon.jsx";
 import { useEffect, useState } from "react";
 
 // The Chatbot Center. One center, two clear doors for every store:
@@ -180,12 +181,12 @@ export default function ChatPage({ side, session }) {
 
       <h2 className="chat-section-title">Quick actions</h2>
       <div className="chat-quick-grid">
-        <a className="card chat-quick-card" href="/app/chat/ai"><span className="icon">🧾</span><strong>Record a sale by chat</strong><span>Tell Ask Kopa, check the Confirm card, tap Confirm.</span></a>
-        <a className="card chat-quick-card" href="/app/debts"><span className="icon">👥</span><strong>Check debtors</strong><span>Who owes you, and how much.</span></a>
-        <a className="card chat-quick-card" href="/app/products"><span className="icon">📦</span><strong>Low stock</strong><span>See products running low.</span></a>
-        <a className="card chat-quick-card" href="/app/dashboard"><span className="icon">📊</span><strong>Today summary</strong><span>Sales, expenses and debts at a glance.</span></a>
-        <a className="card chat-quick-card" href="/app/contracts"><span className="icon">✍️</span><strong>Create contract</strong><span>Plain templates, sign on phone, PDF copy.</span></a>
-        <a className="card chat-quick-card" href="/app/projects"><span className="icon">🗂️</span><strong>Project status</strong><span>Progress, budget and project profit.</span></a>
+        <a className="card chat-quick-card" href="/app/chat/ai"><span className="icon"><NavIcon name="sales" /></span><strong>Record a sale by chat</strong><span>Tell Ask Kopa, check the Confirm card, tap Confirm.</span></a>
+        <a className="card chat-quick-card" href="/app/debts"><span className="icon"><NavIcon name="customers" /></span><strong>Check debtors</strong><span>Who owes you, and how much.</span></a>
+        <a className="card chat-quick-card" href="/app/products"><span className="icon"><NavIcon name="products" /></span><strong>Low stock</strong><span>See products running low.</span></a>
+        <a className="card chat-quick-card" href="/app/dashboard"><span className="icon"><NavIcon name="dashboard" /></span><strong>Today summary</strong><span>Sales, expenses and debts at a glance.</span></a>
+        <a className="card chat-quick-card" href="/app/contracts"><span className="icon"><NavIcon name="contracts" /></span><strong>Create contract</strong><span>Plain templates, sign on phone, PDF copy.</span></a>
+        <a className="card chat-quick-card" href="/app/projects"><span className="icon"><NavIcon name="projects" /></span><strong>Project status</strong><span>Progress, budget and project profit.</span></a>
       </div>
 
       <div className="card chat-confirm-note" style={{ marginTop: 16 }}>
