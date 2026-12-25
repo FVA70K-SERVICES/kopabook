@@ -348,3 +348,21 @@ export function receiptEmail({ businessName, saleNumber, date, items, subtotal, 
   });
   return { subject, text, html };
 }
+
+// Update/broadcast email to account holders. Individual send only, the
+// recipient list is never exposed. Includes an opt-out instruction.
+export function announcementEmail({ userName, heading, paragraphs }) {
+  const first = String(userName || "").trim().split(/\s+/)[0] || "there";
+  const lines = (Array.isArray(paragraphs) ? paragraphs : [])
+    .map((t) => String(t || "").trim()).filter(Boolean).slice(0, 8);
+  const subject = String(heading || "News from KopaBook").trim().slice(0, 120);
+  const optOut = "You are receiving this because you have a KopaBook account. If you do not want update emails like this, email info@kopabook.com and we will remove you from update mail. Important account messages will still be sent.";
+  const bodyHtml = p(`Dear ${escapeHtml(first)},`)
+    + lines.map((t) => p(escapeHtml(t))).join("")
+    + p("With warm wishes,<br><strong>Fortune Godson</strong><br>Founder, KopaBook")
+    + note(escapeHtml(optOut));
+  const html = shell({ preheader: subject, heading: subject, bodyHtml,
+    cta: { label: "Open KopaBook", url: "https://kopabook.com" } });
+  const text = `Dear ${first},\n\n${lines.join("\n\n")}\n\nWith warm wishes,\nFortune Godson\nFounder, KopaBook\n\n${optOut}${textFooter}`;
+  return { subject, text, html };
+}
