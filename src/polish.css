@@ -177,3 +177,40 @@ body.kb-in-app #fva-chat-btn{display:none !important}
 .chat-confirm-yes{background:var(--brand);color:#fff}
 .chat-confirm-no{border:1px solid var(--line);background:var(--surface)}
 .chat-lock-card .btn{min-height:48px;display:inline-flex;align-items:center}
+
+/* ---------- calculator mobile fit 2026-12-25 ----------
+   Root fault: change-due inputs had no 16px font (iOS focus-zoom
+   left the page zoomed/clipped) and no min-width:0, history rows
+   could not wrap. Everything below fits 375/390 with no x-scroll. */
+.calc-page{width:100%;max-width:420px;margin:0 auto;min-width:0;padding-bottom:76px}
+.calc-title{margin:0 0 14px;font-size:clamp(22px,6vw,28px)}
+.calc-card{padding:16px;margin-bottom:14px;min-width:0}
+.calc-h{margin:0 0 12px;font-size:16px}
+.calc-display{background:#12291a;color:#fff;border-radius:14px;padding:12px 16px 14px;margin-bottom:10px;text-align:right;overflow:hidden}
+[data-theme="dark"] .calc-display{background:#0a1a10;border:1px solid var(--line)}
+.calc-expr{font-size:14px;line-height:1.3;color:#b7e4c7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
+.calc-result{font-size:clamp(28px,9vw,38px);line-height:1.15;font-weight:700;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.calc-memrow{display:grid;grid-template-columns:minmax(64px,auto) repeat(4,minmax(0,1fr));align-items:center;gap:6px;margin-bottom:10px}
+.calc-memval{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calc-memval.on{color:var(--brand)}
+.calc-memkey{min-height:44px;min-width:0;padding:0 2px;font-size:13px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--brand);cursor:pointer}
+.calc-keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.calc-key{min-height:56px;min-width:0;padding:0;font-size:20px;font-weight:600;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.calc-key.util{background:var(--surface-2)}
+.calc-key.op{background:#15803d;border-color:#15803d;color:#fff}
+.calc-key:active{filter:brightness(.94)}
+.calc-change-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.calc-field{display:grid;gap:6px;font-size:13.5px;font-weight:600;color:var(--muted);min-width:0}
+.calc-field input{width:100%;min-width:0;min-height:48px;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.calc-change-out{margin-top:12px;padding:12px;border-radius:12px;text-align:center;font-weight:800;font-size:19px;background:var(--brand-soft);color:var(--brand);overflow-wrap:anywhere}
+.calc-change-out.short{background:var(--danger-soft);color:var(--danger)}
+.calc-hist-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.calc-hist-head .calc-h{margin:0}
+.calc-clear{flex:0 0 auto}
+.calc-hist-empty{margin:10px 0 0}
+.calc-hist{margin-top:6px}
+.calc-hist-row{display:flex;align-items:center;gap:8px;width:100%;min-width:0;min-height:44px;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:9px 2px;font-size:14px;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.calc-hist-row:last-child{border-bottom:none}
+.calc-hist-text{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.calc-hist-reuse{flex:0 0 auto;color:var(--brand);font-weight:700}
+@media(max-width:380px){.calc-card{padding:14px}.calc-key{min-height:52px;font-size:19px}.calc-memrow{grid-template-columns:minmax(56px,auto) repeat(4,minmax(0,1fr))}}

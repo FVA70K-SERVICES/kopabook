@@ -122,50 +122,32 @@ export default function CalculatorPage() {
   const change = !Number.isNaN(t) && !Number.isNaN(g) ? g - t : null;
 
   return (
-    <div style={{ maxWidth: 420, margin: "0 auto" }}>
-      <h2 style={{ marginTop: 0 }}>Calculator</h2>
+    <div className="calc-page">
+      <h2 className="calc-title">Calculator</h2>
 
-      <div className="card">
-        <div style={{
-          background: "#1a2b49", color: "#fff", borderRadius: 10, padding: "18px 16px",
-          fontSize: 34, textAlign: "right", fontFamily: "monospace", overflow: "hidden",
-          minHeight: 70, marginBottom: 10,
-        }}>
-          {acc !== null && op ? <span style={{ fontSize: 15, opacity: 0.6 }}>{pretty(acc)} {op} </span> : null}
-          {pretty(display)}
+      <div className="card calc-card">
+        <div className="calc-display" aria-live="polite">
+          <div className="calc-expr">{acc !== null && op ? `${pretty(acc)} ${op}` : "\u00a0"}</div>
+          <div className="calc-result">{pretty(display)}</div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
-          <span style={{
-            fontSize: 12, fontWeight: 700, color: memory !== 0 ? "#1a6b3c" : "#bbb",
-            minWidth: 86,
-          }}>
+        <div className="calc-memrow">
+          <span className={"calc-memval" + (memory !== 0 ? " on" : "")}>
             {memory !== 0 ? `M: ${pretty(String(memory))}` : "M: empty"}
           </span>
-          <div style={{ display: "flex", gap: 6, flex: 1 }}>
-            {MEM_KEYS.map((k) => (
-              <button key={k} onClick={() => pressMem(k)}
-                style={{
-                  flex: 1, padding: "8px 0", fontSize: 13, fontWeight: 700, borderRadius: 8,
-                  border: "1px solid #ddd", background: "#f7f7f7", color: "#1a6b3c", cursor: "pointer",
-                }}>
-                {k}
-              </button>
-            ))}
-          </div>
+          {MEM_KEYS.map((k) => (
+            <button key={k} type="button" className="calc-memkey" onClick={() => pressMem(k)}>{k}</button>
+          ))}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+        <div className="calc-keypad">
           {KEYS.map((k) => {
             const isOp = ["÷", "×", "−", "+", "="].includes(k);
             const isUtil = ["C", "⌫", "%", "±"].includes(k);
             return (
-              <button key={k} onClick={() => press(k)}
-                style={{
-                  padding: "16px 0", fontSize: 20, borderRadius: 10, border: "1px solid #ddd",
-                  background: isOp ? "#1a6b3c" : isUtil ? "#f0f0f0" : "#fff",
-                  color: isOp ? "#fff" : "#222", cursor: "pointer", fontWeight: 600,
-                }}>
+              <button key={k} type="button" onClick={() => press(k)}
+                className={"calc-key" + (isOp ? " op" : isUtil ? " util" : "")}
+                aria-label={k === "⌫" ? "Delete last digit" : k === "C" ? "Clear" : k}>
                 {k}
               </button>
             );
@@ -173,48 +155,41 @@ export default function CalculatorPage() {
         </div>
       </div>
 
-      <div className="card">
-        <h4 style={{ marginTop: 0 }}>Change due</h4>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-          <label>Total
+      <div className="card calc-card">
+        <h4 className="calc-h">Change due</h4>
+        <div className="calc-change-grid">
+          <label className="calc-field">Total
             <input inputMode="decimal" value={total} onChange={(e) => setTotal(e.target.value.replace(/[^0-9.]/g, ""))}
               placeholder="0" />
           </label>
-          <label>Given
+          <label className="calc-field">Given
             <input inputMode="decimal" value={given} onChange={(e) => setGiven(e.target.value.replace(/[^0-9.]/g, ""))}
               placeholder="0" />
           </label>
         </div>
         {change !== null && (
-          <div style={{
-            marginTop: 10, padding: 12, borderRadius: 8, textAlign: "center", fontWeight: 700, fontSize: 20,
-            background: change < 0 ? "#fdecea" : "#e8f5e9", color: change < 0 ? "#b3261e" : "#1a6b3c",
-          }}>
+          <div className={"calc-change-out" + (change < 0 ? " short" : "")}>
             {change < 0 ? `Short by ${pretty(String(-change))}` : `Give back ${pretty(String(change))}`}
           </div>
         )}
       </div>
 
-      <div className="card">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h4 style={{ margin: 0 }}>History</h4>
+      <div className="card calc-card">
+        <div className="calc-hist-head">
+          <h4 className="calc-h">History</h4>
           {history.length > 0 && (
-            <button className="btn btn-secondary btn-sm" onClick={() => setHistory([])}>Clear</button>
+            <button className="btn btn-secondary btn-sm calc-clear" onClick={() => setHistory([])}>Clear</button>
           )}
         </div>
         {history.length === 0 ? (
-          <p className="hint" style={{ marginBottom: 0 }}>Your past calculations will appear here, even after you close the app. Tap any result to use it again.</p>
+          <p className="hint calc-hist-empty">Your past calculations will appear here, even after you close the app. Tap any result to use it again.</p>
         ) : (
-          <div style={{ marginTop: 8, fontSize: 14, color: "#444", fontFamily: "monospace" }}>
+          <div className="calc-hist">
             {history.map((h, i) => (
-              <button key={i} onClick={() => reuse(h)}
-                title="Tap to use this result"
-                style={{
-                  display: "block", width: "100%", textAlign: "left", background: "none",
-                  border: "none", borderBottom: "1px solid #eee", padding: "8px 4px",
-                  fontSize: 14, fontFamily: "monospace", color: "#444", cursor: "pointer",
-                }}>
-                {h.text} <span style={{ color: "#1a6b3c" }}>↩</span>
+              <button key={i} type="button" onClick={() => reuse(h)} className="calc-hist-row"
+                title="Tap to use this result">
+                <span className="calc-hist-text">{h.text}</span>
+                <span className="calc-hist-reuse" aria-hidden="true">↩</span>
               </button>
             ))}
           </div>

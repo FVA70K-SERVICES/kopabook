@@ -17,5 +17,5 @@ ok(js.includes("win.classList.add('fva-ended')"),"ended class on rating");
 ok(js.includes('win.style.bottom = "0"'),"sheet bottom 0");
 ok(!js.includes('calc(95px + env(safe-area-inset-bottom, 0px) + " + covered'),"keyboard lift no nav gap");
 ok(chat.includes("if (active) {"),"center hidden behind panel");
-ok(sw.includes("kopabook-shell-v20"),"sw v20");
+ok(sw.includes("kopabook-shell-v21"),"sw v21");
 console.log(`chat-panel-premium ${n} checks pass`);
