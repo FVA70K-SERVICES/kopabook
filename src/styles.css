@@ -74,7 +74,7 @@ a:hover { text-decoration: underline; }
 .mnav {
   position: sticky; top: 0; z-index: 50;
   background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px);
+  
   border-bottom: 1px solid var(--line);
 }
 .mnav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding-top: env(safe-area-inset-top); }

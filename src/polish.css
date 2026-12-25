@@ -237,3 +237,10 @@ body.kb-in-app #fva-chat-btn{display:none !important}
 .acct-msg{background:var(--brand-soft);color:var(--brand-dark,var(--brand));border-radius:12px;padding:12px 14px;font-weight:600}
 @media(max-width:520px){.acct-2{grid-template-columns:minmax(0,1fr)}.acct-row{align-items:stretch}.acct-pay{width:100%}.acct-pay input{flex:1}}
 .acct-btn.btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* Ghost-layer fix 2026-12-25: opaque surfaces, simple route skeleton */
+body,.layout,.main,.card{background-color:var(--bg,#f7f8f7)}
+.card{background-color:var(--card,#fff)}
+.kb-route-skeleton{padding:18px;display:grid;gap:12px}
+.kb-route-skeleton span{display:block;height:72px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,#e3e8e3)}
+.kb-route-skeleton span:first-child{height:110px}

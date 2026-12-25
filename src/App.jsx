@@ -70,13 +70,8 @@ import { GuestMergePrompt } from "./components/GuestMode.jsx";
 // fallback was the bare ".loading" spinner over live content; a chunk
 // load after the gate is a short, honest wait, so it shows the logo
 // and a line of text and no spinner.
-function PageFallback({ label }) {
-  return (
-    <div className="kb-page-loading" role="status" aria-live="polite">
-      <img src="/logo.png" alt="" className="kb-page-loading-logo" />
-      <p>{label}</p>
-    </div>
-  );
+function PageFallback() {
+  return <div className="kb-route-skeleton" role="status" aria-label="Loading"><span/><span/><span/></div>;
 }
 
 function useSession() {
@@ -136,7 +131,23 @@ function useSession() {
 }
 
 function AppRoute({ session }) {
-  const path = window.location.pathname;
+  const [path, setPath] = useState(window.location.pathname);
+  useEffect(() => {
+    const sync = () => setPath(window.location.pathname);
+    const click = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin || !url.pathname.startsWith('/app')) return;
+      e.preventDefault();
+      if (url.pathname !== window.location.pathname) window.history.pushState({}, '', url.pathname + url.search);
+      sync(); window.scrollTo(0, 0);
+    };
+    window.addEventListener('popstate', sync);
+    document.addEventListener('click', click);
+    return () => { window.removeEventListener('popstate', sync); document.removeEventListener('click', click); };
+  }, []);
   // SEO: each public route gets its own title, description and
   // canonical (see src/lib/seo.js). App and auth routes are left
   // alone, and unknown paths get the not-found title.
@@ -345,7 +356,7 @@ export default function App() {
   const [gateT0] = useState(() => {
     try { return performance.now(); } catch { return 0; }
   });
-  const [gateDone, setGateDone] = useState(false);
+  const [gateDone, setGateDone] = useState(() => { try { return sessionStorage.getItem('kb-gate-seen') === '1'; } catch { return false; } });
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (!loading) return;
@@ -355,11 +366,12 @@ export default function App() {
   useEffect(() => {
     if (loading) return;
     if (status === "unknown") return;
-    if (gateReducedMotion()) { setGateDone(true); return; }
+    if (gateReducedMotion()) { try { sessionStorage.setItem('kb-gate-seen','1'); } catch {} setGateDone(true); return; }
     let remain = 0;
-    try { remain = GATE_MIN_MS - (performance.now() - gateT0); } catch { remain = 0; }
-    if (remain <= 0) { setGateDone(true); return; }
-    const t = setTimeout(() => setGateDone(true), remain);
+    try { remain = Math.min(GATE_MIN_MS, 600) - (performance.now() - gateT0); } catch { remain = 0; }
+    const done = () => { try { sessionStorage.setItem('kb-gate-seen','1'); } catch {} setGateDone(true); };
+    if (remain <= 0) { done(); return; }
+    const t = setTimeout(done, remain);
     return () => clearTimeout(t);
   }, [loading, status, gateT0]);
   const failed = !loading && status === "unknown";

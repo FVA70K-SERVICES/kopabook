@@ -22,7 +22,7 @@
 // gate: they render after it, exactly as before.
 import Logo from "./Logo";
 
-export const GATE_MIN_MS = 1400;
+export const GATE_MIN_MS = 600;
 
 export default function EntranceGate({ slow, failed, onRetry }) {
   return (

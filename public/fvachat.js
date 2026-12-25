@@ -437,7 +437,7 @@
   // Build widget
   const btn = document.createElement('button');
   btn.id = 'fva-chat-btn';
-  btn.innerHTML = '💬<span id="fva-chat-badge">0</span>';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="fva-chat-badge">0</span>';
   btn.setAttribute('aria-label', 'Open live chat');
   document.body.appendChild(btn);
 
@@ -448,15 +448,15 @@
       '<div><div class="title" id="fva-chat-title">' + escapeHtml(BUSINESS_NAME) + '</div>' +
       '<div class="status"><span class="dot"></span><span id="fva-chat-status">Online</span></div></div>' +
       '<div style="display:flex;gap:8px;align-items:center;">' +
-        '<button id="fva-chat-sound" aria-label="Toggle sound" title="Sound on/off" style="background:none;border:none;color:white;font-size:18px;cursor:pointer;">🔔</button>' +
-        '<button id="fva-chat-menu" aria-label="Chat options" style="background:none;border:none;color:white;font-size:18px;cursor:pointer;">⋮</button>' +
-        '<button id="fva-chat-close" aria-label="Close chat">×</button>' +
+        '<button id="fva-chat-sound" aria-label="Toggle sound" title="Sound on/off" style="background:none;border:none;color:white;font-size:18px;cursor:pointer;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>' +
+        '<button id="fva-chat-menu" aria-label="Chat options" style="background:none;border:none;color:white;font-size:18px;cursor:pointer;"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>' +
+        '<button id="fva-chat-close" aria-label="Close chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
     '</div>' +
     '<div id="fva-chat-menu-dropdown" style="display:none;">' +
-      '<button data-action="transcript">📧 Email transcript</button>' +
-      '<button data-action="end">🔚 End chat</button>' +
-      '<button data-action="whatsapp">💬 Switch to WhatsApp</button>' +
+      '<button data-action="transcript">Email transcript</button>' +
+      '<button data-action="end">End chat</button>' +
+      '<button data-action="whatsapp">Switch to WhatsApp</button>' +
     '</div>' +
     '<div id="fva-chat-body" style="display:flex;flex-direction:column;flex:1;min-height:0;"></div>';
   document.body.appendChild(win);
@@ -465,7 +465,7 @@
   // Proactive invite bubble
   const invite = document.createElement('div');
   invite.id = 'fva-chat-invite';
-  invite.innerHTML = '<div style="font-weight:700;margin-bottom:4px;">👋 Need help?</div><div style="font-size:13px;">' + escapeHtml(BOT_NAME) + ' is here to answer your questions!</div><button id="fva-invite-go">Chat now</button><button id="fva-invite-no">×</button>';
+  invite.innerHTML = '<div style="font-weight:700;margin-bottom:4px;">👋 Need help?</div><div style="font-size:13px;">' + escapeHtml(BOT_NAME) + ' is here to answer your questions!</div><button id="fva-invite-go">Chat now</button><button id="fva-invite-no"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
   invite.style.display = 'none';
   document.body.appendChild(invite);
 
@@ -496,9 +496,9 @@
   function toggleSound() {
     soundOn = !soundOn;
     safeStoreSet(localStorage, 'fva_chat_sound', soundOn ? 'on' : 'off');
-    win.querySelector('#fva-chat-sound').textContent = soundOn ? '🔔' : '🔕';
+    win.querySelector('#fva-chat-sound').classList.toggle('muted', !soundOn);
   }
-  if (!soundOn) win.querySelector('#fva-chat-sound').textContent = '🔕';
+  if (!soundOn) win.querySelector('#fva-chat-sound').classList.add('muted');
 
   function toggleMenu() {
     const dd = win.querySelector('#fva-chat-menu-dropdown');
@@ -822,7 +822,7 @@
       const supportDesc = dp.querySelector('.fva-door-btn[data-mode="support"] span');
       if (supportDesc) supportDesc.textContent = 'Your support inbox. Read and reply to cases from business owners.';
     }
-    dp.style.display = 'block';
+    dp.style.display = 'none'; return;
     dp.querySelectorAll('.fva-door-btn').forEach(b => {
       b.addEventListener('click', () => {
         dp.style.display = 'none';
@@ -847,7 +847,7 @@
     updateHeaderPersona();
     renderModeTabs();
     loadPaProfile();
-    if (!chatMode) showDoorPicker();
+    if (!chatMode && !routeSide()) { setChatMode('ai', true); }
     else showInitialQuickReplies();
   }
 
@@ -881,7 +881,7 @@
     const cards = Array.isArray(paProfile.cards) ? paProfile.cards : [];
     const wrap = body.querySelector('#fva-chat-messages');
     if (!wrap) return;
-    paCardsRenderedThisOpen = true;
+    paCardsRenderedThisOpen = true; wrap.querySelectorAll('.fva-pa-card').forEach(el => el.remove());
     if (!cards.length) return;
     cards.forEach(card => {
       if (card) wrap.appendChild(buildPaCard(card));
@@ -973,7 +973,7 @@
   function updateVoiceButtonState() {
     const b = body.querySelector('#fva-voice-btn');
     if (!b) return;
-    b.textContent = voiceMode ? '⏹' : '🎤';
+    b.innerHTML = voiceMode ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>';
     b.classList.toggle('active', !!voiceMode);
     b.classList.toggle('listening', !!(voiceMode && voiceState === 'listening'));
     b.setAttribute('aria-label', voiceMode ? 'Stop voice mode' : 'Start voice mode');
@@ -982,7 +982,7 @@
   function updateSpeechButtonState() {
     const b = body.querySelector('#fva-speech-btn');
     if (!b) return;
-    b.textContent = speechEnabled ? '🔊' : '🔇';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/>' + (speechEnabled ? '<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>' : '<line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>') + '</svg>';
     b.classList.toggle('muted', !speechEnabled);
     b.setAttribute('aria-label', speechEnabled ? 'Mute assistant voice' : 'Unmute assistant voice');
     b.setAttribute('aria-pressed', speechEnabled ? 'false' : 'true');
@@ -1039,7 +1039,7 @@
       btnEl = document.createElement('button');
       btnEl.type = 'button';
       btnEl.id = 'fva-voice-btn';
-      btnEl.textContent = '🎤';
+      btnEl.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>';
       btnEl.setAttribute('aria-label', 'Start voice mode');
       btnEl.addEventListener('click', toggleVoiceMode);
       if (inputEl) area.insertBefore(btnEl, inputEl);
@@ -2019,7 +2019,7 @@
     win.classList.remove('open');
     clearNarrowSheet();
     btn.style.display = '';
-    btn.innerHTML = '💬<span id="fva-chat-badge">0</span>';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="fva-chat-badge">0</span>';
     updateBadge();
     stopPolling();
   }
@@ -2107,12 +2107,6 @@
         '<div id="fva-inbox-list"></div>' +
         '<div id="fva-inbox-detail" style="display:none;"></div>' +
       '</div>' +
-      '<div id="fva-door-picker" style="display:none;">' +
-        '<div class="fva-door-title">Who do you want to talk to?</div>' +
-        '<button class="fva-door-btn" data-mode="ai"><strong>Ask Kopa AI</strong><span>Your shop assistant. Records sales and expenses, and answers from your own records.</span></button>' +
-        '<button class="fva-door-btn" data-mode="support"><strong>Kopa Support</strong><span>Chat with the FVA70K team about KopaBook itself. Quick platform answers first, a real person when you need one.</span></button>' +
-        '<div class="fva-door-note">One chat, two doors. Ask Kopa AI starts fresh each time you sign in. Kopa Support conversations are kept as a record, so you and the FVA70K team can always look back at what was said.</div>' +
-      '</div>' +
       '<div id="fva-chat-messages"></div>' +
       '<div id="fva-typing">Someone is typing...</div>' +
       '<div id="fva-chat-quick"></div>' +
@@ -2122,9 +2116,9 @@
         EMOJIS.map(e => '<button class="fva-emoji">' + e + '</button>').join('') +
       '</div>' +
       '<div id="fva-chat-input-area">' +
-        '<button id="fva-emoji-btn" aria-label="Emoji">😀</button>' +
+        '<button id="fva-emoji-btn" aria-label="Emoji"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></button>' +
         '<input type="text" id="fva-chat-input" placeholder="Message" maxlength="2000">' +
-        '<button id="fva-chat-send" aria-label="Send">➤</button>' +
+        '<button id="fva-chat-send" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>' +
       '</div>' +
       '<div id="fva-chat-rating" style="display:none;">' +
         '<p>How was your chat?</p><div id="fva-stars">' +
@@ -2825,18 +2819,34 @@
   }
 
   async function emailTranscript() {
-    const email = visitorEmail || prompt('Enter your email to receive the chat transcript:');
-    if (!email) return;
-    try {
-      const res = await fetch(API + '/transcript', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId, email })
+    let sheet = win.querySelector('#fva-transcript-sheet');
+    if (!sheet) {
+      sheet = document.createElement('div'); sheet.id = 'fva-transcript-sheet';
+      sheet.innerHTML = '<div class="fva-sheet-card" role="dialog" aria-modal="true" aria-label="Email transcript"><h3>Email transcript</h3><p>Send a copy of this chat to your email.</p><input type="email" id="fva-transcript-email" placeholder="you@example.com" autocomplete="email"><p class="fva-sheet-error" role="alert"></p><div class="fva-sheet-actions"><button type="button" data-act="cancel">Cancel</button><button type="button" data-act="send" class="primary">Send transcript</button></div></div>';
+      win.appendChild(sheet);
+      sheet.addEventListener('click', async (e) => {
+        const act = e.target.getAttribute && e.target.getAttribute('data-act');
+        if (e.target === sheet || act === 'cancel') { sheet.style.display = 'none'; return; }
+        if (act !== 'send') return;
+        const input = sheet.querySelector('#fva-transcript-email');
+        const err = sheet.querySelector('.fva-sheet-error');
+        const email = (input.value || '').trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Enter a valid email address.'; input.focus(); return; }
+        e.target.disabled = true; err.textContent = 'Sending...';
+        try {
+          const res = await fetch(API + '/transcript', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId, email }) });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data && (data.sent || data.ok)) { err.textContent = 'Transcript sent to ' + email; setTimeout(() => { sheet.style.display = 'none'; }, 1200); }
+          else err.textContent = 'Could not send the transcript. Please try again.';
+        } catch (err2) { err.textContent = 'Could not send transcript.'; }
+        e.target.disabled = false;
       });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data && (data.sent || data.ok)) alert('Transcript sent to ' + email);
-      else alert('Could not send the transcript. Please try again.');
-    } catch (e) { alert('Could not send transcript.'); }
+    }
+    const input = sheet.querySelector('#fva-transcript-email');
+    if (visitorEmail) input.value = visitorEmail;
+    sheet.querySelector('.fva-sheet-error').textContent = '';
+    sheet.style.display = 'flex';
+    setTimeout(() => input.focus(), 50);
   }
 
   async function endChat() {
