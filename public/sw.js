@@ -21,7 +21,7 @@
 // open hardening, so installed apps drop the v9 shell and pick up the
 // current bundle instead of serving the old gate-less build. v11: rebrand copy set, Africa and world positioning,
 // so installed apps drop the v10 shell and pick up the new bundle.)
-const SHELL_CACHE = "kopabook-shell-v24"; // v24: accounting pro estimates credit notes budgets fifo accountant import
+const SHELL_CACHE = "kopabook-shell-v25"; // v25: Sign in with FVA Connect button, onboarding, settings link
 const API_CACHE = "kopabook-api-v1";
 const API_MAX_ENTRIES = 50;
 
@@ -190,6 +190,12 @@ async function networkFirstApi(request) {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
+
+  // Sign in with FVA Connect: start/callback navigations and the
+  // connect API must always reach the server function, never the
+  // cached shell or API cache (a cached shell here would swallow the
+  // OAuth redirect and the sign-in would silently never happen).
+  if (url.pathname.startsWith("/auth/") || url.pathname.startsWith("/api/auth/connect/")) return;
 
   // Never intercept non-GET API calls: let mutations hit the network directly.
   if (url.pathname.startsWith("/api/") && request.method !== "GET") return;

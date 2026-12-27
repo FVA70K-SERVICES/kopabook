@@ -108,7 +108,12 @@ export async function onRequestPost(context) {
       return json({ ok: false, message: "Invalid login or password." }, 401);
     }
 
-    const valid = await verifyPassword(String(password), user.password_hash);
+    // Connect-only accounts carry an unusable sentinel hash. Verify
+    // against the dummy instead so they cost the same PBKDF2 work and
+    // can never match a password.
+    const valid = String(user.password_hash || "").startsWith("pbkdf2$")
+      ? await verifyPassword(String(password), user.password_hash)
+      : (await verifyPassword(String(password), DUMMY_PASSWORD_HASH), false);
     if (!valid) {
       // Record the failure, then delay progressively from the count:
       // 1st failure no delay, then 500ms, 1s, 1.5s, capped at 2s.

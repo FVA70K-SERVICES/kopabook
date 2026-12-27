@@ -11,6 +11,7 @@ import DeveloperApi from "../components/DeveloperApi";
 import PlanCard from "../components/PlanCard";
 import ChatbotControl from "../components/ChatbotControl";
 import AppLockSettings from "../components/AppLockSettings";
+import { ConnectSettings } from "../components/ConnectButton.jsx";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 
 
@@ -324,6 +325,11 @@ export default function SettingsPage({ session }) {
           <DeveloperApi />
         </div>
       )}
+
+      <div className="card narrow" style={{ marginTop: 18 }}>
+        <h3 style={{ marginTop: 0 }}>Sign-in methods</h3>
+        <ConnectSettings />
+      </div>
 
       <div className="card narrow" style={{ marginTop: 18 }}>
         <h3 style={{ marginTop: 0 }}>App lock</h3>

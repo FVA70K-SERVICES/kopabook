@@ -4,6 +4,20 @@ import Logo from "../components/Logo";
 import HumanCheck, { FVA_VERIFY_SITEKEY } from "../components/HumanCheck";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import { ContinueAsGuest } from "../components/GuestMode.jsx";
+import { ConnectButton } from "../components/ConnectButton.jsx";
+
+const CONNECT_ERRORS = {
+  cancelled: "FVA Connect sign-in was cancelled. You can sign in below instead.",
+  conflict: "A KopaBook account already uses this email. Sign in with your KopaBook password first, then link FVA Connect in Settings.",
+  "already-linked": "This account already has an FVA Connect account linked.",
+  unverified: "Verify your email in FVA Connect first, then try again. Or sign in below.",
+  expired: "That FVA Connect sign-in expired. Please try again.",
+  unavailable: "FVA Connect sign-in is not available right now. Sign in below instead.",
+  "rate-limited": "Too many sign-in attempts. Please try again later.",
+  suspended: "This account is not active. Contact support.",
+  "sign-in-first": "Sign in to your KopaBook account first, then link FVA Connect in Settings.",
+  failed: "FVA Connect sign-in did not finish. Please try again or sign in below.",
+};
 
 function EyeIcon() {
   return (
@@ -65,7 +79,11 @@ export function LoginPage() {
         <div className="form-card">
           <h1>Welcome back</h1>
           <p className="hint">Sign in to your KopaBook business.</p>
+          {CONNECT_ERRORS[new URLSearchParams(window.location.search).get("connect_error")] && (
+            <div className="alert alert-error">{CONNECT_ERRORS[new URLSearchParams(window.location.search).get("connect_error")]}</div>
+          )}
           {status.error && <div className="alert alert-error">{status.error}</div>}
+          <ConnectButton />
           <form onSubmit={submit}>
             <div className="field"><label htmlFor="auth-email">Email or username</label><input id="auth-email" type="text" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required placeholder="you@example.com or your username" autoComplete="username" /></div>
             <div className="field"><label htmlFor="auth-password">Password</label><div className="pw-wrap"><input id="auth-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="Your password" /><button type="button" className="pw-toggle" onClick={() => setShowPassword((s) => !s)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? <EyeOffIcon /> : <EyeIcon />}</button></div></div>

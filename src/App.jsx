@@ -27,6 +27,8 @@ const LoginPage = lazyNamed(() => import("./pages/Auth"), "LoginPage");
 const ForgotPasswordPage = lazyNamed(() => import("./pages/Auth"), "ForgotPasswordPage");
 const ResetPasswordPage = lazyNamed(() => import("./pages/Auth"), "ResetPasswordPage");
 const RegisterPage = lazy(() => import("./pages/Register"));
+const ConnectOnboardingPage = lazyNamed(() => import("./pages/ConnectAuth"), "ConnectOnboardingPage");
+const ConnectLinkPage = lazyNamed(() => import("./pages/ConnectAuth"), "ConnectLinkPage");
 const ProjectJoinPage = lazy(() => import("./pages/ProjectJoin"));
 const SaleReceiptPage = lazyNamed(() => import("./pages/Receipt"), "SaleReceiptPage");
 const HotelReceiptPage = lazyNamed(() => import("./pages/Receipt"), "HotelReceiptPage");
@@ -70,8 +72,36 @@ import { GuestMergePrompt } from "./components/GuestMode.jsx";
 // fallback was the bare ".loading" spinner over live content; a chunk
 // load after the gate is a short, honest wait, so it shows the logo
 // and a line of text and no spinner.
-function PageFallback() {
-  return <div className="kb-route-skeleton" role="status" aria-label="Loading"><span/><span/><span/></div>;
+function PageFallback({ label }) {
+  return (
+    <div className="kb-page-loading" role="status" aria-live="polite">
+      <img src="/logo.png" alt="" className="kb-page-loading-logo" />
+      <p>{label}</p>
+    </div>
+  );
+}
+
+// One-time notice after a both-emails-verified auto-link.
+function ConnectNotice() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("connect_notice") === "auto-linked") {
+      setShow(true);
+      q.delete("connect_notice");
+      const clean = window.location.pathname + (q.toString() ? "?" + q.toString() : "");
+      window.history.replaceState(null, "", clean);
+    }
+  }, []);
+  if (!show) return null;
+  return (
+    <div className="alert alert-ok" role="status" style={{ margin: "0 0 14px" }}>
+      We linked your FVA Connect account because both emails are verified.
+      You can unlink it anytime in Settings.
+      <button type="button" onClick={() => setShow(false)} aria-label="Dismiss"
+        style={{ float: "right", background: "none", border: 0, fontWeight: 800, cursor: "pointer", minWidth: 44, minHeight: 44 }}>×</button>
+    </div>
+  );
 }
 
 function useSession() {
@@ -131,23 +161,7 @@ function useSession() {
 }
 
 function AppRoute({ session }) {
-  const [path, setPath] = useState(window.location.pathname);
-  useEffect(() => {
-    const sync = () => setPath(window.location.pathname);
-    const click = (e) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = e.target.closest && e.target.closest('a[href]');
-      if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
-      const url = new URL(a.href, window.location.href);
-      if (url.origin !== window.location.origin || !url.pathname.startsWith('/app')) return;
-      e.preventDefault();
-      if (url.pathname !== window.location.pathname) window.history.pushState({}, '', url.pathname + url.search);
-      sync(); window.scrollTo(0, 0);
-    };
-    window.addEventListener('popstate', sync);
-    document.addEventListener('click', click);
-    return () => { window.removeEventListener('popstate', sync); document.removeEventListener('click', click); };
-  }, []);
+  const path = window.location.pathname;
   // SEO: each public route gets its own title, description and
   // canonical (see src/lib/seo.js). App and auth routes are left
   // alone, and unknown paths get the not-found title.
@@ -182,6 +196,18 @@ function AppRoute({ session }) {
   if (path === "/login") {
     if (session && !session.guest) { nav("/app/dashboard"); return null; }
     return <LoginPage />;
+  }
+  // FVA Connect callback landing screens. Onboarding works signed
+  // out (pending cookie carries the verified identity); link confirm
+  // checks the session server-side. Guest session must not block
+  // either: guest records migrate after the real account lands.
+  if (path === "/connect-onboarding") {
+    if (session && !session.guest) { nav("/app/dashboard"); return null; }
+    return <ConnectOnboardingPage />;
+  }
+  if (path === "/connect-link") {
+    if (!session || session.guest) { nav("/login?connect_error=sign-in-first"); return null; }
+    return <ConnectLinkPage />;
   }
   if (path === "/forgot-password") {
     if (session) { nav("/app/dashboard"); return null; }
@@ -326,7 +352,7 @@ function AppRoute({ session }) {
       <AppLockGate session={session}>
         <Layout session={session}>
           <Suspense fallback={<PageFallback label="Loading section…" />}>
-            <GuestMergePrompt session={session} /><div id="main">{page}</div>
+            <ConnectNotice /><GuestMergePrompt session={session} /><div id="main">{page}</div>
           </Suspense>
         </Layout>
       </AppLockGate>
@@ -356,7 +382,7 @@ export default function App() {
   const [gateT0] = useState(() => {
     try { return performance.now(); } catch { return 0; }
   });
-  const [gateDone, setGateDone] = useState(() => { try { return sessionStorage.getItem('kb-gate-seen') === '1'; } catch { return false; } });
+  const [gateDone, setGateDone] = useState(false);
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (!loading) return;
@@ -366,12 +392,11 @@ export default function App() {
   useEffect(() => {
     if (loading) return;
     if (status === "unknown") return;
-    if (gateReducedMotion()) { try { sessionStorage.setItem('kb-gate-seen','1'); } catch {} setGateDone(true); return; }
+    if (gateReducedMotion()) { setGateDone(true); return; }
     let remain = 0;
-    try { remain = Math.min(GATE_MIN_MS, 600) - (performance.now() - gateT0); } catch { remain = 0; }
-    const done = () => { try { sessionStorage.setItem('kb-gate-seen','1'); } catch {} setGateDone(true); };
-    if (remain <= 0) { done(); return; }
-    const t = setTimeout(done, remain);
+    try { remain = GATE_MIN_MS - (performance.now() - gateT0); } catch { remain = 0; }
+    if (remain <= 0) { setGateDone(true); return; }
+    const t = setTimeout(() => setGateDone(true), remain);
     return () => clearTimeout(t);
   }, [loading, status, gateT0]);
   const failed = !loading && status === "unknown";

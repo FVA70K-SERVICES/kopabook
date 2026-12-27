@@ -253,3 +253,15 @@ body,.layout,.main,.card{background-color:var(--bg,#f7f8f7)}
 .acct-line small{color:var(--muted);font-weight:400}
 .acct-form input[type="file"]{padding:12px}
 @media(max-width:520px){.acct-actions{width:100%}.acct-actions button,.acct-download{flex:1 1 auto;justify-content:center}}
+
+/* Sign in with FVA Connect (27 Dec 2026): 48px full-width button,
+   theme tokens only so light/dark and Android/iPhone match. */
+.kb-connect-wrap{margin:0 0 18px}
+.kb-connect-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-sizing:border-box}
+.kb-connect-btn:hover{background:var(--bg)}
+.kb-connect-btn:active{transform:scale(.98)}
+.kb-connect-btn:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.kb-connect-btn[disabled]{opacity:.65;cursor:wait}
+.kb-connect-note{color:var(--muted);font-size:13px;text-align:center;margin:8px 0 0}
+.kb-connect-divider{display:flex;align-items:center;gap:12px;margin:16px 0 0;color:var(--muted);font-size:13px}
+.kb-connect-divider::before,.kb-connect-divider::after{content:"";flex:1;height:1px;background:var(--line)}

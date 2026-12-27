@@ -5,6 +5,7 @@ import { ORG_TYPES, WORLD_CURRENCIES, COUNTRIES } from "../lib/businessTypes";
 import Logo from "../components/Logo";
 import HumanCheck, { FVA_VERIFY_SITEKEY } from "../components/HumanCheck";
 import { ContinueAsGuest } from "../components/GuestMode.jsx";
+import { ConnectButton } from "../components/ConnectButton.jsx";
 
 export default function RegisterPage({ preset }) {
   const [orgKey, setOrgKey] = useState(preset || "");
@@ -65,6 +66,7 @@ export default function RegisterPage({ preset }) {
         {!orgKey ? (
           <div className="form-card">
             <h1 style={{ marginTop: 0 }}>What are you registering?</h1>
+            <ConnectButton />
             <p className="hint">Pick your organization type from the list. Your dashboard will carry the tools that fit it.</p>
             <div className="field">
               <label htmlFor="reg-org-type">Organization type *</label>
