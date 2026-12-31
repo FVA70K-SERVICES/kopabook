@@ -53,7 +53,7 @@ class MailError extends Error {
   }
 }
 
-async function sendResend(env, { to, subject, html, text, replyTo }) {
+async function sendResend(env, { to, subject, html, text, replyTo, headers }) {
   let res;
   try {
     res = await fetch("https://api.resend.com/emails", {
@@ -69,6 +69,7 @@ async function sendResend(env, { to, subject, html, text, replyTo }) {
         ...(html ? { html } : {}),
         ...(text ? { text } : {}),
         ...(replyTo ? { reply_to: replyTo } : {}),
+        ...(headers ? { headers } : {}),
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
@@ -76,7 +77,8 @@ async function sendResend(env, { to, subject, html, text, replyTo }) {
     throw new MailError(0); // timeout/network: may have sent, never fall back
   }
   if (!res.ok) throw new MailError(res.status);
-  return { provider: "resend" };
+  const data = await res.json().catch(() => ({}));
+  return { provider: "resend", id: data.id || null };
 }
 
 async function zohoAccessToken(env) {
@@ -136,13 +138,13 @@ async function sendZoho(env, { to, subject, html, text }) {
 
 // Send one transactional email. Resend primary; Zoho fallback only
 // after a definite Resend rejection, never after timeout/5xx.
-export async function sendMail(env, { to, subject, html, text, replyTo }) {
+export async function sendMail(env, { to, subject, html, text, replyTo, headers }) {
   const recipient = String(to || "").trim();
   const cleanSubject = String(subject || "").replace(/[\r\n]+/g, " ").trim().slice(0, 200);
   if (!EMAIL_RE.test(recipient) || !cleanSubject || (!html && !text)) {
     throw new Error("Email could not be sent.");
   }
-  const msg = { to: recipient, subject: cleanSubject, html, text, replyTo };
+  const msg = { to: recipient, subject: cleanSubject, html, text, replyTo, headers };
   if (resendReady(env)) {
     try {
       return await sendResend(env, msg);
@@ -361,8 +363,29 @@ export function announcementEmail({ userName, heading, paragraphs }) {
     + lines.map((t) => p(escapeHtml(t))).join("")
     + p("With warm wishes,<br><strong>Fortune Godson</strong><br>Founder, KopaBook")
     + note(escapeHtml(optOut));
-  const html = shell({ preheader: subject, heading: subject, bodyHtml,
+  const html = shell({ preheader: subject, heading: title, bodyHtml,
     cta: { label: "Open KopaBook", url: "https://kopabook.com" } });
   const text = `Dear ${first},\n\n${lines.join("\n\n")}\n\nWith warm wishes,\nFortune Godson\nFounder, KopaBook\n\n${optOut}${textFooter}`;
+  return { subject, text, html };
+}
+
+// Celebration wish email. Individual send only. Carries a real
+// one-click unsubscribe link (token) plus a preferences link; the
+// List-Unsubscribe headers are set by the caller via sendMail headers.
+export function celebrationEmail({ subject: subjectIn, heading, paragraphs, unsubscribeUrl, preferencesUrl }) {
+  const lines = (Array.isArray(paragraphs) ? paragraphs : [])
+    .map((t) => String(t || "").trim()).filter(Boolean).slice(0, 8);
+  const subject = String(subjectIn || heading || "Best wishes from KopaBook").trim().slice(0, 140);
+  const title = String(heading || subject).trim().slice(0, 140);
+  const optOut = "You are receiving this because you have a KopaBook account and celebration wishes are on. "
+    + "You can turn them off any time; important account messages will still be sent.";
+  const links = `<a href="${escapeHtml(safeUrl(unsubscribeUrl))}" style="color:#166534;font-weight:600;">Unsubscribe from celebration wishes</a>`
+    + (preferencesUrl ? ` &middot; <a href="${escapeHtml(safeUrl(preferencesUrl))}" style="color:#166534;">Choose which wishes you receive</a>` : "");
+  const bodyHtml = lines.map((t) => p(escapeHtml(t))).join("")
+    + p("With warm wishes,<br><strong>Fortune Godson</strong><br>Founder, KopaBook")
+    + note(`${escapeHtml(optOut)}<br>${links}`);
+  const html = shell({ preheader: subject, heading: title, bodyHtml,
+    cta: { label: "Open KopaBook", url: "https://kopabook.com" } });
+  const text = `${lines.join("\n\n")}\n\nWith warm wishes,\nFortune Godson\nFounder, KopaBook\n\n${optOut}\nUnsubscribe: ${unsubscribeUrl}${preferencesUrl ? `\nPreferences: ${preferencesUrl}` : ""}${textFooter}`;
   return { subject, text, html };
 }
