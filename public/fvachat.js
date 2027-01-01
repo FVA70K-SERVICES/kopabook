@@ -449,11 +449,11 @@
       '<div class="status"><span class="dot"></span><span id="fva-chat-status">Online</span></div></div>' +
       '<div style="display:flex;gap:8px;align-items:center;">' +
         '<button id="fva-chat-sound" aria-label="Toggle sound" title="Sound on/off" style="background:none;border:none;color:white;font-size:18px;cursor:pointer;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>' +
-        '<button id="fva-chat-menu" aria-label="Chat options" style="background:none;border:none;color:white;font-size:18px;cursor:pointer;"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>' +
+        '<button id="fva-chat-menu" aria-label="Chat options" aria-haspopup="menu" aria-expanded="false" style="background:none;border:none;color:white;font-size:18px;cursor:pointer;"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>' +
         '<button id="fva-chat-close" aria-label="Close chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
       '</div>' +
     '</div>' +
-    '<div id="fva-chat-menu-dropdown" style="display:none;">' +
+    '<div id="fva-chat-menu-dropdown" role="menu" style="display:none;">' +
       '<button data-action="transcript">Email transcript</button>' +
       '<button data-action="end">End chat</button>' +
       '<button data-action="whatsapp">Switch to WhatsApp</button>' +
@@ -500,13 +500,34 @@
   }
   if (!soundOn) win.querySelector('#fva-chat-sound').classList.add('muted');
 
-  function toggleMenu() {
-    const dd = win.querySelector('#fva-chat-menu-dropdown');
-    dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+  // Chat options sheet (Email transcript / End chat / Switch to
+  // WhatsApp) must NEVER show when the chat opens. It opens only from
+  // the header menu (⋮) button, and every open/close/mode change
+  // resets it shut (Fortune, 1 Jan 2027 screenshot).
+  function hideChatMenu() {
+    try {
+      const dd = win.querySelector('#fva-chat-menu-dropdown');
+      if (dd) { dd.classList.remove('fva-menu-open'); dd.style.display = 'none'; }
+      const mb = win.querySelector('#fva-chat-menu');
+      if (mb) mb.setAttribute('aria-expanded', 'false');
+    } catch (e) {}
   }
+  function toggleMenu(ev) {
+    if (ev) ev.stopPropagation();
+    const dd = win.querySelector('#fva-chat-menu-dropdown');
+    const opening = !dd.classList.contains('fva-menu-open');
+    dd.classList.toggle('fva-menu-open', opening);
+    dd.style.display = opening ? 'block' : 'none';
+    win.querySelector('#fva-chat-menu').setAttribute('aria-expanded', opening ? 'true' : 'false');
+  }
+  document.addEventListener('click', (ev) => {
+    const dd = win.querySelector('#fva-chat-menu-dropdown');
+    if (dd && dd.classList.contains('fva-menu-open') && !dd.contains(ev.target)) hideChatMenu();
+  });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') hideChatMenu(); });
 
   function handleMenuAction(action) {
-    win.querySelector('#fva-chat-menu-dropdown').style.display = 'none';
+    hideChatMenu();
     if (action === 'transcript') emailTranscript();
     else if (action === 'end') endChat();
     else if (action === 'whatsapp') window.open('https://wa.me/2348130244617', '_blank');
@@ -626,6 +647,7 @@
       else if (side === 'ai' || side === 'support') setChatMode(side, true);
     }
     isOpen = true;
+    hideChatMenu();
     win.classList.remove('fva-ended');
     win.classList.add('open');
     applyNarrowSheet();
@@ -645,7 +667,7 @@
     else { showChatUI(); startPolling(); }
     return true;
     } catch (e) {
-      try { isOpen = true; win.classList.add('open'); } catch (e2) {}
+      try { isOpen = true; hideChatMenu(); win.classList.add('open'); } catch (e2) {}
       return false;
     }
   }
@@ -653,6 +675,7 @@
   function setChatMode(mode, silent) {
     if (mode !== 'ai' && mode !== 'support') return;
     chatMode = mode;
+    hideChatMenu();
     hideEmojiPicker();
     hideChatRating();
     try { localStorage.setItem('fva_chat_mode_kopabook', mode); } catch (e) {}
@@ -1980,6 +2003,7 @@
   }
 
   function closeChat() {
+    hideChatMenu();
     stopVoiceMode();
     hideBotTyping();
     hideEmojiPicker();

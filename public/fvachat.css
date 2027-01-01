@@ -770,3 +770,8 @@ body.kb-in-app #fva-chat-btn { bottom: calc(95px + env(safe-area-inset-bottom, 0
 #fva-emoji-btn,#fva-voice-btn,#fva-speech-btn,#fva-chat-send{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
 
 #fva-mode-tabs{display:none!important}
+
+/* Chat options sheet: hidden unless the header menu button opened it.
+   !important so no cached/older rule can paint it on chat open. */
+#fva-chat-menu-dropdown{display:none!important}
+#fva-chat-menu-dropdown.fva-menu-open{display:block!important}
